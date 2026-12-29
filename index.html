@@ -10,13 +10,12 @@ iframe{width:100%;height:100%;border:0;display:block;background:#0e2136}
 .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;max-width:1050px}
 button{background:#174a7a;color:#fff;border:1px solid #ffffff44;border-radius:999px;padding:10px 16px;font-size:14px;cursor:pointer}
 button.primary{background:#ffb340;color:#231600;font-weight:800;border:none}
-.levels{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;max-width:1050px}
-.levels button{padding:7px 11px;font-size:12.5px}
+.levels{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;max-width:1050px}.levels button{padding:7px 11px;font-size:12.5px}
 .tip{font-size:12.5px;color:#8fb4d8;margin-top:10px;text-align:center;line-height:1.75;max-width:950px}
 #dl{display:none;background:#2ecc71;color:#04240f;font-weight:800;text-decoration:none;border-radius:999px;padding:10px 16px;font-size:14px}
 </style></head><body>
 <h1>普法游戏原动画合集 · 横屏 16:9 单独版</h1>
-<div class="sub">与游戏里一模一样的原动画：水彩第一人称 · 五段式 · 原 Veil 音乐（Veil — C.U）<br>本页只是 16:9 播放外壳，动画本体直接运行原游戏代码，不另画简版；不修改原游戏仓库</div>
+<div class="sub">与游戏里一模一样的原动画：水彩第一人称 · 五段式 · 原 Veil 音乐（Veil — C.U）<br>本页只是 16:9 播放外壳，动画本体直接运行原游戏代码，不另画简版；单独文件，不动原游戏</div>
 <div class="stage" id="stage"><iframe id="game" src="https://w22341.github.io/law-game/" allowfullscreen></iframe></div>
 <div class="bar">
 <button class="primary" onclick="playAll()">▶ 自动播放全部动画（开局+18关）</button>
@@ -29,7 +28,7 @@ button.primary{background:#ffb340;color:#231600;font-weight:800;border:none}
 <div class="levels">
 <button onclick="playLevel(0)">1.正当防卫</button><button onclick="playLevel(1)">2.撞飞手机索赔</button><button onclick="playLevel(2)">3.民事责任</button><button onclick="playLevel(3)">4.日常民事</button><button onclick="playLevel(4)">5.社区治安</button><button onclick="playLevel(5)">6.道路交通</button><button onclick="playLevel(6)">7.网络隐私</button><button onclick="playLevel(7)">8.刑法红线</button><button onclick="playLevel(8)">9.行政维权</button><button onclick="playLevel(9)">10.消费维权</button><button onclick="playLevel(10)">11.租房纠纷</button><button onclick="playLevel(11)">12.借贷债务</button><button onclick="playLevel(12)">13.保险理赔</button><button onclick="playLevel(13)">14.劳动权益</button><button onclick="playLevel(14)">15.婚姻家庭</button><button onclick="playLevel(15)">16.继承</button><button onclick="playLevel(16)">17.未成年与校园</button><button onclick="playLevel(17)">18.医患纠纷</button>
 </div>
-<div class="tip" id="status">点「自动播放全部动画」：先播开局6幕，再逐关播每关五段式原动画（每关约15秒）。也可点上方关卡号单独播某一关，或在画面里直接操作原动画。录制只录原动画画布(reel)加原音频。</div>
+<div class="tip" id="status">点「自动播放全部动画」：重载原游戏播开局6幕，再逐关播每关五段式原动画（每关约15秒）。也可点关卡号单独播。录制只录原动画画布(reel)加原音频。</div>
 <script>
 var auto=false;
 var NAMES=['正当防卫','撞飞手机索赔','民事责任','日常民事','社区治安','道路交通','网络隐私','刑法红线','行政维权','消费维权','租房纠纷','借贷债务','保险理赔','劳动权益','婚姻家庭','继承','未成年与校园','医患纠纷'];
@@ -43,21 +42,17 @@ function playLevel(i){
  if(!w||typeof w.watchEntry!=='function'){setStatus('原动画还没加载好，请等画面出现游戏后再点一次。');return;}
  setStatus('正在播放第 '+(i+1)+' 关原动画：'+NAMES[i]+'（水彩第一人称五段式，约15秒）');
  w.watchEntry(i);
- setTimeout(function(){var ww=gw();if(ww&&typeof ww.skipMovie==='function')ww.skipMovie();},15300);
-}
+ setTimeout(function(){var ww=gw();if(ww&&typeof ww.skipMovie==='function')ww.skipMovie();},15300);}
 function playAll(){
- auto=true;setStatus('自动播放开始：先点原游戏开始，播开局原动画…');
- var w=gw();
- try{if(w)w.localStorage.removeItem('openingSeen');}catch(e){}
- if(w&&typeof w.map==='function'){try{w.map();}catch(e){clickBtnText('开始游戏');}}else{clickBtnText('开始游戏');}
- setTimeout(function(){sequence(0);},20500);
-}
+ auto=true;setStatus('自动播放：重载原游戏并播开局原动画（约20秒），随后逐关播放…');
+ var w=gw();try{if(w)w.localStorage.removeItem('openingSeen');}catch(e){}
+ var fr=document.getElementById('game');fr.src='https://w22341.github.io/law-game/';
+ setTimeout(function(){var w2=gw();if(w2&&typeof w2.map==='function'){try{w2.map();}catch(e){clickBtnText('开始游戏');}}else{clickBtnText('开始游戏');}},3500);
+ setTimeout(function(){sequence(0);},24500);}
 function sequence(i){
  if(!auto){setStatus('已停止自动播放。');return;}
- if(i>=18){setStatus('全部动画播完：开局6幕 + 18关五段式原动画。可点上方关卡号重播任意一关。');return;}
- playLevel(i);
- setTimeout(function(){sequence(i+1);},16200);
-}
+ if(i>=18){setStatus('全部动画播完：开局6幕 + 18关五段式原动画。');return;}
+ playLevel(i);setTimeout(function(){sequence(i+1);},16200);}
 function stopAuto(){auto=false;setStatus('已停止自动播放。');var w=gw();if(w&&typeof w.skipMovie==='function')try{w.skipMovie();}catch(e){}}
 var rec=null,chunks=[];
 function toggleRec(btn){
@@ -65,11 +60,9 @@ function toggleRec(btn){
  var d=gd(),tracks=[];
  try{var c=d&&d.getElementById('reel');if(c&&c.captureStream){var s=c.captureStream(30);var vt=s.getVideoTracks();for(var j=0;j<vt.length;j++)tracks.push(vt[j]);}}catch(e){}
  try{var aus=d?d.querySelectorAll('audio'):[];for(var a=0;a<aus.length;a++){if(aus[a].captureStream){var at=aus[a].captureStream().getAudioTracks();for(var m=0;m<at.length;m++)tracks.push(at[m]);}}}catch(e){}
- if(!tracks.length){setStatus('浏览器未能抓取原动画画布流(reel)。请点全屏后用系统录屏录16:9画面发少爷。');return;}
- chunks=[];
- rec=new MediaRecorder(new MediaStream(tracks),{mimeType:'video/webm',videoBitsPerSecond:10000000});
+ if(!tracks.length){setStatus('未能抓取原动画画布流(reel)，请等原动画画面出现后再点录制。');return;}
+ chunks=[];rec=new MediaRecorder(new MediaStream(tracks),{mimeType:'video/webm',videoBitsPerSecond:4000000});
  rec.ondataavailable=function(ev){chunks.push(ev.data);};
- rec.onstop=function(){var b=new Blob(chunks,{type:'video/webm'});var a=document.getElementById('dl');a.href=URL.createObjectURL(b);a.download='law-original-animations-169.webm';a.style.display='inline-block';btn.textContent='● 录制导出视频';setStatus('录制完成！点绿色按钮下载原动画视频文件（webm）。');};
- rec.start(200);btn.textContent='■ 停止并导出';setStatus('正在录制原动画画布(reel)+原音频… 录完点■停止导出。建议先点自动播放全部动画再开始录制。');
-}
+ rec.onstop=function(){var bl=new Blob(chunks,{type:'video/webm'});var a=document.getElementById('dl');a.href=URL.createObjectURL(bl);a.download='law-original-animations-169.webm';a.style.display='inline-block';btn.textContent='● 录制导出视频';setStatus('录制完成！点绿色按钮下载视频文件（webm）。');};
+ rec.start(200);btn.textContent='■ 停止并导出';setStatus('正在录制原动画(reel)+原音频… 先点自动播放全部动画，录完点■导出。');}
 </script></body></html>
