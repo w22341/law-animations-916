@@ -29,7 +29,7 @@ button.primary{background:#ffb340;color:#231600;font-weight:800;border:none}
 <div class="levels">
 <button onclick="playLevel(0)">1.正当防卫</button><button onclick="playLevel(1)">2.撞飞手机索赔</button><button onclick="playLevel(2)">3.民事责任</button><button onclick="playLevel(3)">4.日常民事</button><button onclick="playLevel(4)">5.社区治安</button><button onclick="playLevel(5)">6.道路交通</button><button onclick="playLevel(6)">7.网络隐私</button><button onclick="playLevel(7)">8.刑法红线</button><button onclick="playLevel(8)">9.行政维权</button><button onclick="playLevel(9)">10.消费维权</button><button onclick="playLevel(10)">11.租房纠纷</button><button onclick="playLevel(11)">12.借贷债务</button><button onclick="playLevel(12)">13.保险理赔</button><button onclick="playLevel(13)">14.劳动权益</button><button onclick="playLevel(14)">15.婚姻家庭</button><button onclick="playLevel(15)">16.继承</button><button onclick="playLevel(16)">17.未成年与校园</button><button onclick="playLevel(17)">18.医患纠纷</button>
 </div>
-<div class="tip" id="status">点「自动播放全部动画」：先播开局6幕，再逐关播每关五段式原动画（每关约15秒）。也可点上方关卡号单独播某一关，或在画面里直接操作原动画。</div>
+<div class="tip" id="status">点「自动播放全部动画」：先播开局6幕，再逐关播每关五段式原动画（每关约15秒）。也可点上方关卡号单独播某一关，或在画面里直接操作原动画。录制只录原动画画布(reel)加原音频。</div>
 <script>
 var auto=false;
 var NAMES=['正当防卫','撞飞手机索赔','民事责任','日常民事','社区治安','道路交通','网络隐私','刑法红线','行政维权','消费维权','租房纠纷','借贷债务','保险理赔','劳动权益','婚姻家庭','继承','未成年与校园','医患纠纷'];
@@ -41,10 +41,9 @@ function nextScene(){var d=gd();if(d){var b=d.getElementById('advance');if(b){b.
 function playLevel(i){
  var w=gw();
  if(!w||typeof w.watchEntry!=='function'){setStatus('原动画还没加载好，请等画面出现游戏后再点一次。');return;}
- auto=true;
- setStatus('正在播放第 '+(i+1)+' 关原动画：'+NAMES[i]+'（水彩第一人称五段式，约15秒，播完自动下一关若在自动模式）');
+ setStatus('正在播放第 '+(i+1)+' 关原动画：'+NAMES[i]+'（水彩第一人称五段式，约15秒）');
  w.watchEntry(i);
- if(auto){setTimeout(function(){var ww=gw();if(ww&&typeof ww.skipMovie==='function')ww.skipMovie();},15300);}
+ setTimeout(function(){var ww=gw();if(ww&&typeof ww.skipMovie==='function')ww.skipMovie();},15300);
 }
 function playAll(){
  auto=true;setStatus('自动播放开始：先点原游戏开始，播开局原动画…');
@@ -59,18 +58,18 @@ function sequence(i){
  playLevel(i);
  setTimeout(function(){sequence(i+1);},16200);
 }
-function stopAuto(){auto=false;setStatus('已停止自动播放。画面停留在当前原动画，可手动点画面内按钮继续。');var w=gw();if(w&&typeof w.skipMovie==='function')try{w.skipMovie();}catch(e){}}
+function stopAuto(){auto=false;setStatus('已停止自动播放。');var w=gw();if(w&&typeof w.skipMovie==='function')try{w.skipMovie();}catch(e){}}
 var rec=null,chunks=[];
 function toggleRec(btn){
  if(rec&&rec.state==='recording'){rec.stop();return;}
  var d=gd(),tracks=[];
- try{var ids=['c','reel'];for(var k=0;k<ids.length;k++){var c=d&&d.getElementById(ids[k]);if(c&&c.captureStream){var s=c.captureStream(30);var vt=s.getVideoTracks();for(var j=0;j<vt.length;j++)tracks.push(vt[j]);}}}catch(e){}
+ try{var c=d&&d.getElementById('reel');if(c&&c.captureStream){var s=c.captureStream(30);var vt=s.getVideoTracks();for(var j=0;j<vt.length;j++)tracks.push(vt[j]);}}catch(e){}
  try{var aus=d?d.querySelectorAll('audio'):[];for(var a=0;a<aus.length;a++){if(aus[a].captureStream){var at=aus[a].captureStream().getAudioTracks();for(var m=0;m<at.length;m++)tracks.push(at[m]);}}}catch(e){}
- if(!tracks.length){setStatus('浏览器未能抓取原动画画布流。请点全屏后用系统录屏录16:9画面发少爷。');return;}
+ if(!tracks.length){setStatus('浏览器未能抓取原动画画布流(reel)。请点全屏后用系统录屏录16:9画面发少爷。');return;}
  chunks=[];
- rec=new MediaRecorder(new MediaStream(tracks),{mimeType:'video/webm',videoBitsPerSecond:8000000});
+ rec=new MediaRecorder(new MediaStream(tracks),{mimeType:'video/webm',videoBitsPerSecond:10000000});
  rec.ondataavailable=function(ev){chunks.push(ev.data);};
  rec.onstop=function(){var b=new Blob(chunks,{type:'video/webm'});var a=document.getElementById('dl');a.href=URL.createObjectURL(b);a.download='law-original-animations-169.webm';a.style.display='inline-block';btn.textContent='● 录制导出视频';setStatus('录制完成！点绿色按钮下载原动画视频文件（webm）。');};
- rec.start(200);btn.textContent='■ 停止并导出';setStatus('正在录制原动画… 录完点■停止导出。建议先点自动播放全部动画再开始录制。');
+ rec.start(200);btn.textContent='■ 停止并导出';setStatus('正在录制原动画画布(reel)+原音频… 录完点■停止导出。建议先点自动播放全部动画再开始录制。');
 }
 </script></body></html>
