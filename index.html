@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>普法游戏动画合集 · 竖屏9:16抖音版</title>
+<title>普法游戏动画合集 · 横屏16:9版</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#071526;color:#fff;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px 10px 28px}
 h1{font-size:18px;margin:4px 0 2px}.sub{font-size:12px;color:#9fc3e8;margin-bottom:10px;text-align:center;line-height:1.6}
-.stage{width:min(94vw,405px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #000a;border:1px solid #ffffff33;background:#0b2a4a}
+.stage{width:min(96vw,920px);aspect-ratio:16/9;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #000a;border:1px solid #ffffff33;background:#0b2a4a}
 canvas{width:100%;height:100%;display:block}
-.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;max-width:430px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;max-width:900px}
 button{background:#174a7a;color:#fff;border:1px solid #ffffff44;border-radius:999px;padding:9px 16px;font-size:14px;cursor:pointer}
 button.primary{background:#ffb340;color:#231600;font-weight:700;border:none}button:active{transform:scale(.97)}
 #dl{display:none;background:#2ecc71;color:#04240f;font-weight:700;text-decoration:none;border-radius:999px;padding:9px 16px;font-size:14px}
-.tip{font-size:12px;color:#8fb4d8;margin-top:10px;text-align:center;line-height:1.7;max-width:400px}
+.tip{font-size:12px;color:#8fb4d8;margin-top:10px;text-align:center;line-height:1.7;max-width:820px}
 </style></head><body>
-<h1>普法游戏动画合集 · 竖屏 9:16</h1>
-<div class="sub">开局 + 18 关全动画 · 画面 / 动作 / 表情 / 转场 / Veil 音乐<br>独立文件，不修改原游戏 · 点「播放」开始，点「录制导出」生成视频文件发抖音</div>
-<div class="stage"><canvas id="cv" width="540" height="960"></canvas></div>
+<h1>普法游戏动画合集 · 横屏 16:9</h1>
+<div class="sub">开局 + 18 关全动画 · 画面 / 动作 / 表情 / 转场 / Veil 音乐<br>独立文件，不修改原游戏 · 点「播放」开始，点「录制导出」生成横屏视频文件</div>
+<div class="stage"><canvas id="cv" width="960" height="540"></canvas></div>
 <div class="bar">
 <button class="primary" id="play">▶ 播放（带 Veil 音乐）</button>
 <button id="prev">‹ 上一幕</button><button id="next">下一幕 ›</button>
@@ -22,7 +22,7 @@ button.primary{background:#ffb340;color:#231600;font-weight:700;border:none}butt
 <button id="rec">● 录制导出视频</button>
 <a id="dl" href="#">⬇ 下载视频文件</a>
 </div>
-<div class="tip" id="status">共 24 幕：开局 6 幕 + 18 关。录制时只录画面内动画+音乐，无按钮干扰，适合直接发抖音。<br>手机端也可长按录屏后裁成 9:16 上传。</div>
+<div class="tip" id="status">共 24 幕：开局 6 幕 + 18 关，16:9 横屏（960×540）。录制时只录画面内动画+音乐，无按钮干扰。<br>录完整轮播后下载视频文件即可单独发送，不进入原游戏。</div>
 <script>
 const cv=document.getElementById('cv'),x=cv.getContext('2d');
 const S=[
@@ -50,57 +50,51 @@ const S=[
 ['04 家庭人生','继承','遗嘱与继承，手续要齐全','及时公证，少纠纷',110],
 ['05 特殊人群','未成年与校园','校园纠纷，先保护孩子','留证后找学校与部门',250],
 ['05 特殊人群','医患纠纷','就医留病历，沟通留记录','依法调解，不闹医院',290]];
-const DUR=3600;let idx=0,t0=performance.now(),playing=false,last=performance.now();
-const parts=Array.from({length:70},()=>({x:Math.random()*540,y:Math.random()*960,s:Math.random()*2+1,v:Math.random()*30+10,o:Math.random()}));
-function wrap(t,x0,y0,w,lh){const c=t.split('');let line='',yy=y0;x.font='600 30px system-ui';for(const ch of c){if(x.measureText(line+ch).width>w){x.fillText(line,x0,yy);line='';yy+=lh}line+=ch}if(line)x.fillText(line,x0,yy);return yy}
+const DUR=3600;let idx=0,t0=performance.now(),playing=false;
+const parts=Array.from({length:80},()=>({x:Math.random()*960,y:Math.random()*540,s:Math.random()*2+1,v:Math.random()*24+8,o:Math.random()}));
+function getLines(t,w,font){x.font=font;const ls=[];let line='';for(const ch of t){if(x.measureText(line+ch).width>w&&line){ls.push(line);line=''}line+=ch}if(line)ls.push(line);return ls}
 function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
 function draw(now){
  const el=now-t0,ph=Math.min(3,Math.floor(el/900)),sc=S[idx],hue=sc[4],lt=el/DUR;
- const g=x.createLinearGradient(0,0,0,960);g.addColorStop(0,`hsl(${hue},65%,22%)`);g.addColorStop(.6,`hsl(${hue},70%,14%)`);g.addColorStop(1,`hsl(${hue},60%,9%)`);x.fillStyle=g;x.fillRect(0,0,540,960);
- // parallax skyline + ground
- x.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<9;i++){const bx=((i*83-now/28)%640+640)%640-60;x.fillRect(bx,430-(i%3)*55,64,300)}
- x.fillStyle=`hsl(${hue},45%,10%)`;x.fillRect(0,730,540,230);
- x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=3;x.beginPath();x.moveTo(0,760);x.lineTo(540,760);x.stroke();
- // particles
- for(const p of parts){p.y+=p.v/60;if(p.y>960){p.y=-5;p.x=Math.random()*540}x.globalAlpha=.25+p.o*.5;x.fillStyle='#ffe9a8';x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}x.globalAlpha=1;
+ const g=x.createLinearGradient(0,0,960,540);g.addColorStop(0,`hsl(${hue},65%,24%)`);g.addColorStop(.6,`hsl(${hue},70%,15%)`);g.addColorStop(1,`hsl(${hue},60%,10%)`);x.fillStyle=g;x.fillRect(0,0,960,540);
+ x.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<14;i++){const bx=((i*97-now/30)%1120+1120)%1120-80;x.fillRect(bx,250-(i%3)*42,70,220)}
+ x.fillStyle=`hsl(${hue},45%,10%)`;x.fillRect(0,430,960,110);
+ x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=3;x.beginPath();x.moveTo(0,442);x.lineTo(960,442);x.stroke();
+ for(const p of parts){p.y+=p.v/60;if(p.y>540){p.y=-5;p.x=Math.random()*960}x.globalAlpha=.25+p.o*.5;x.fillStyle='#ffe9a8';x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}x.globalAlpha=1;
  // top pill + counter
- x.fillStyle='rgba(0,0,0,.35)';rr(28,30,250,44,22);x.fillStyle='#ffd98a';x.font='700 22px system-ui';x.textAlign='left';x.fillText(sc[0],48,60);
- x.fillStyle='#fff';x.textAlign='right';x.font='700 22px system-ui';x.fillText((idx+1)+' / '+S.length,512,60);x.textAlign='left';
- // title pop-in
- const pop=el<500?0.6+0.4*(el/500):1,bob=Math.sin(now/400)*6;
- x.save();x.translate(270,150+bob);x.scale(pop,pop);x.textAlign='center';x.fillStyle='#fff';x.font='800 46px system-ui';wrap(sc[1],-220,0,440,54);x.restore();
- // character center ~y 430
- const cx=270+Math.sin(el/500)*10,cy=470+Math.abs(Math.sin(el/220))*(ph===0?7:3),sw=Math.sin(el/160)*(ph===0?16:5);
- x.strokeStyle='#ffd9b0';x.lineWidth=20;x.lineCap='round';
- x.beginPath();x.moveTo(cx-28,cy+120);x.lineTo(cx-28+sw,cy+190);x.stroke();x.beginPath();x.moveTo(cx+28,cy+120);x.lineTo(cx+28-sw,cy+190);x.stroke();
- x.fillStyle=`hsl(${hue},75%,55%)`;rr(cx-62,cy+8,124,124,28); // body/coat
- x.strokeStyle='#ffd9b0';x.lineWidth=17;
- const armY=ph>=2?cy+20:cy+95;x.beginPath();x.moveTo(cx-60,cy+40);x.lineTo(cx-105,armY+30);x.stroke();
- x.beginPath();x.moveTo(cx+60,cy+40);x.lineTo(cx+105,ph===1?cy-18:cy+92);x.stroke(); // pointing / waving arm
- // head
- x.fillStyle='#ffd9b0';x.beginPath();x.arc(cx,cy-52,54,0,7);x.fill();
- x.fillStyle='#2b2118';x.beginPath();x.arc(cx,cy-66,55,Math.PI,0);x.fill();rr(cx-55,cy-70,110,18,9);
- // face by phase: 0 neutral 1 surprised 2 serious 3 relieved
+ x.fillStyle='rgba(0,0,0,.35)';rr(28,22,260,42,21);x.fillStyle='#ffd98a';x.font='700 21px system-ui';x.textAlign='left';x.fillText(sc[0],48,50);
+ x.fillStyle='#fff';x.textAlign='right';x.font='700 21px system-ui';x.fillText((idx+1)+' / '+S.length,932,50);x.textAlign='left';
+ // title: centered inside left box 36..616, computed per-line width (fixes clipping)
+ const pop=el<500?0.75+0.25*(el/500):1;
+ x.save();x.translate(326,108);x.scale(pop,pop);x.translate(-326,-108);
+ x.fillStyle='#fff';const tls=getLines(sc[1],560,'800 44px system-ui');x.font='800 44px system-ui';tls.forEach((ln,i)=>{const w=x.measureText(ln).width;x.fillText(ln,326-w/2,108+i*52)});x.restore();
+ // character right side
+ const cx=785+Math.sin(el/500)*8,cy=250+Math.abs(Math.sin(el/220))*(ph===0?5:2),sw=Math.sin(el/160)*(ph===0?13:4);
+ x.strokeStyle='#ffd9b0';x.lineWidth=16;x.lineCap='round';
+ x.beginPath();x.moveTo(cx-24,cy+72);x.lineTo(cx-24+sw,cy+132);x.stroke();x.beginPath();x.moveTo(cx+24,cy+72);x.lineTo(cx+24-sw,cy+132);x.stroke();
+ x.fillStyle=`hsl(${hue},75%,55%)`;rr(cx-54,cy+2,108,108,24);
+ x.strokeStyle='#ffd9b0';x.lineWidth=15;
+ const armY=ph>=2?cy+12:cy+78;x.beginPath();x.moveTo(cx-52,cy+30);x.lineTo(cx-92,armY+24);x.stroke();
+ x.beginPath();x.moveTo(cx+52,cy+30);x.lineTo(cx+92,ph===1?cy-26:cy+76);x.stroke();
+ x.fillStyle='#ffd9b0';x.beginPath();x.arc(cx,cy-48,48,0,7);x.fill();
+ x.fillStyle='#2b2118';x.beginPath();x.arc(cx,cy-60,49,Math.PI,0);x.fill();rr(cx-49,cy-64,98,16,8);
  x.fillStyle='#221';const blink=(now%3400)>3250;
- if(blink){x.strokeStyle='#221';x.lineWidth=4;x.beginPath();x.moveTo(cx-32,cy-48);x.lineTo(cx-14,cy-48);x.moveTo(cx+14,cy-48);x.lineTo(cx+32,cy-48);x.stroke()}
- else{x.beginPath();x.arc(cx-23,cy-48,6,0,7);x.arc(cx+23,cy-48,6,0,7);x.fill()}
+ if(blink){x.strokeStyle='#221';x.lineWidth=4;x.beginPath();x.moveTo(cx-29,cy-42);x.lineTo(cx-12,cy-42);x.moveTo(cx+12,cy-42);x.lineTo(cx+29,cy-42);x.stroke()}
+ else{x.beginPath();x.arc(cx-20,cy-42,5.5,0,7);x.arc(cx+20,cy-42,5.5,0,7);x.fill()}
  x.strokeStyle='#221';x.lineWidth=4;x.beginPath();
- if(ph===1){x.moveTo(cx-34,cy-66);x.lineTo(cx-12,cy-72);x.moveTo(cx+34,cy-66);x.lineTo(cx+12,cy-72);x.stroke();x.fillStyle='#221';x.beginPath();x.arc(cx,cy-22,10,0,7);x.fill()}
- else if(ph===2){x.moveTo(cx-34,cy-68);x.lineTo(cx-12,cy-60);x.moveTo(cx+34,cy-68);x.lineTo(cx+12,cy-60);x.stroke();x.beginPath();x.moveTo(cx-16,cy-20);x.lineTo(cx+16,cy-20);x.stroke()}
- else{x.beginPath();x.moveTo(cx-34,cy-66);x.lineTo(cx-12,cy-62);x.moveTo(cx+34,cy-66);x.lineTo(cx+12,cy-62);x.stroke();x.beginPath();x.arc(cx,cy-32,20,0.15*Math.PI,0.85*Math.PI);x.stroke()}
- if(ph===3){x.strokeStyle='#7CFC9A';x.lineWidth=7;x.beginPath();x.arc(cx+118,cy-28,24,0,7);x.stroke();x.beginPath();x.moveTo(cx+104,cy-28);x.lineTo(cx+114,cy-16);x.lineTo(cx+134,cy-42);x.stroke()}
- // caption card
- x.fillStyle='rgba(0,0,0,.45)';rr(28,742,484,128,22);x.fillStyle='#fff';x.font='600 29px system-ui';wrap(sc[2],52,790,436,38);
- x.fillStyle='#ffd98a';x.font='700 24px system-ui';x.fillText(sc[3],52,852);
- // transition wipe at start
- if(el<420){x.fillStyle=`hsl(${(hue+70)%360},80%,60%)`;for(let i=0;i<5;i++)x.fillRect(0,i*192,540*(1-el/420),192)}
- // progress
- x.fillStyle='rgba(255,255,255,.25)';rr(28,920,484,8,4);x.fillStyle='#ffb340';rr(28,920,484*Math.min(1,lt),8,4);
- x.fillStyle='rgba(255,255,255,.85)';x.font='600 19px system-ui';x.fillText('♪ Veil 音乐 · 竖屏9:16抖音版',28,908);
+ if(ph===1){x.moveTo(cx-30,cy-60);x.lineTo(cx-10,cy-66);x.moveTo(cx+30,cy-60);x.lineTo(cx+10,cy-66);x.stroke();x.fillStyle='#221';x.beginPath();x.arc(cx,cy-20,9,0,7);x.fill()}
+ else if(ph===2){x.moveTo(cx-30,cy-62);x.lineTo(cx-10,cy-54);x.moveTo(cx+30,cy-62);x.lineTo(cx+10,cy-54);x.stroke();x.beginPath();x.moveTo(cx-14,cy-18);x.lineTo(cx+14,cy-18);x.stroke()}
+ else{x.beginPath();x.moveTo(cx-30,cy-60);x.lineTo(cx-10,cy-56);x.moveTo(cx+30,cy-60);x.lineTo(cx+10,cy-56);x.stroke();x.beginPath();x.arc(cx,cy-28,18,0.15*Math.PI,0.85*Math.PI);x.stroke()}
+ if(ph===3){x.strokeStyle='#7CFC9A';x.lineWidth=7;x.beginPath();x.arc(cx+100,cy-24,22,0,7);x.stroke();x.beginPath();x.moveTo(cx+88,cy-24);x.lineTo(cx+97,cy-13);x.lineTo(cx+115,cy-38);x.stroke()}
+ // caption card bottom-left
+ x.fillStyle='rgba(0,0,0,.48)';rr(36,330,580,118,20);x.fillStyle='#fff';x.font='600 27px system-ui';const cls=getLines(sc[2],528,'600 27px system-ui');cls.forEach((ln,i)=>x.fillText(ln,60,372+i*34));
+ x.fillStyle='#ffd98a';x.font='700 23px system-ui';x.fillText(sc[3],60,430);
+ if(el<420){x.fillStyle=`hsl(${(hue+70)%360},80%,60%)`;for(let i=0;i<5;i++)x.fillRect(0,i*108,960*(1-el/420),108)}
+ x.fillStyle='rgba(255,255,255,.25)';rr(36,508,888,8,4);x.fillStyle='#ffb340';rr(36,508,888*Math.min(1,lt),8,4);
+ x.fillStyle='rgba(255,255,255,.85)';x.font='600 18px system-ui';x.textAlign='right';x.fillText('♪ Veil 音乐 · 横屏16:9版',924,498);x.textAlign='left';
  if(playing&&el>=DUR){idx=(idx+1)%S.length;t0=now}
  requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
-// Veil-style ethereal pad music (WebAudio, original tones)
 let AC=null,master=null,mdest=null,musicOn=true,chordTimer=null,ci=0;
 const CH=[[220,261.6,329.6],[174.6,220,261.6],[130.8,164.8,196],[196,246.9,293.7]];
 function pad(f,t0,d){const o=AC.createOscillator(),gn=AC.createGain(),fl=AC.createBiquadFilter();o.type='triangle';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=900;gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(.055,t0+.6);gn.gain.linearRampToValueAtTime(0,t0+d);o.connect(fl);fl.connect(gn);gn.connect(master);o.start(t0);o.stop(t0+d+.1)}
@@ -108,7 +102,7 @@ function pluck(f,t0){const o=AC.createOscillator(),gn=AC.createGain();o.type='si
 function startMusic(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;const dly=AC.createDelay();dly.delayTime.value=.38;const fb=AC.createGain();fb.gain.value=.35;const wet=AC.createGain();wet.gain.value=.35;master.connect(AC.destination);master.connect(dly);dly.connect(fb);fb.connect(dly);dly.connect(wet);wet.connect(AC.destination);mdest=AC.createMediaStreamDestination();master.connect(mdest);
  const tick=()=>{if(!musicOn)return;const t=AC.currentTime+.05,c=CH[ci%4];c.forEach(f=>pad(f,t,2.3));c.forEach((f,i)=>pluck(f,t+.4+i*.45));ci++};tick();chordTimer=setInterval(tick,2100)}
 const playBtn=document.getElementById('play'),st=document.getElementById('status');
-playBtn.onclick=()=>{startMusic();if(AC&&AC.state==='suspended')AC.resume();playing=!playing;t0=performance.now()- (playing?0:0);if(playing)t0=performance.now();playBtn.textContent=playing?'❚❚ 暂停':'▶ 播放（带 Veil 音乐）'};
+playBtn.onclick=()=>{startMusic();if(AC&&AC.state==='suspended')AC.resume();playing=!playing;if(playing)t0=performance.now();playBtn.textContent=playing?'❚❚ 暂停':'▶ 播放（带 Veil 音乐）'};
 document.getElementById('next').onclick=()=>{idx=(idx+1)%S.length;t0=performance.now()};
 document.getElementById('prev').onclick=()=>{idx=(idx-1+S.length)%S.length;t0=performance.now()};
 const mb=document.getElementById('music');mb.onclick=()=>{musicOn=!musicOn;mb.textContent=musicOn?'♪ 音乐开':'♪ 音乐关';if(master)master.gain.value=musicOn?.9:0};
@@ -117,6 +111,6 @@ document.getElementById('rec').onclick=e=>{startMusic();if(AC.state==='suspended
  if(rec&&rec.state==='recording'){rec.stop();return}
  chunks=[];const vs=cv.captureStream(30);const tracks=[...vs.getVideoTracks()];if(mdest)tracks.push(...mdest.stream.getAudioTracks());
  rec=new MediaRecorder(new MediaStream(tracks),{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':'video/webm'});
- rec.ondataavailable=ev=>chunks.push(ev.data);rec.onstop=()=>{const b=new Blob(chunks,{type:'video/webm'});const a=document.getElementById('dl');a.href=URL.createObjectURL(b);a.download='law-animations-916.webm';a.style.display='inline-block';e.target.textContent='● 录制导出视频';st.textContent='录制完成！点绿色按钮下载视频文件（webm），可转MP4后发抖音。'};
- rec.start(200);e.target.textContent='■ 停止并导出';st.textContent='正在录制… 播放会自动轮播24幕，录完点■停止导出下载。'};
+ rec.ondataavailable=ev=>chunks.push(ev.data);rec.onstop=()=>{const b=new Blob(chunks,{type:'video/webm'});const a=document.getElementById('dl');a.href=URL.createObjectURL(b);a.download='law-animations-169.webm';a.style.display='inline-block';e.target.textContent='● 录制导出视频';st.textContent='录制完成！点绿色按钮下载横屏16:9视频文件（webm）。'};
+ rec.start(200);e.target.textContent='■ 停止并导出';st.textContent='正在录制横屏16:9… 录完点■停止导出下载。'};
 </script></body></html>
