@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正当防卫案例动画 · 水彩第一人称 · 横屏16:9</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171008;color:#fff;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px 10px 26px}
+h1{font-size:19px;margin:4px 0 2px}.sub{font-size:12.5px;color:#d8c9a8;margin-bottom:10px;text-align:center;line-height:1.65}
+.stage{width:min(97vw,1120px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 22px 60px #000c;border:1px solid #ffffff38;background:#f2e8d5}
+canvas{width:100%;height:100%;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;max-width:1050px}
+button{background:#6b4a1f;color:#fff;border:1px solid #ffffff44;border-radius:999px;padding:10px 16px;font-size:14px;cursor:pointer}
+button.primary{background:#ffb340;color:#231600;font-weight:800;border:none}
+#dl{display:none;background:#2ecc71;color:#04240f;font-weight:800;text-decoration:none;border-radius:999px;padding:10px 16px;font-size:14px}
+.tip{font-size:12.5px;color:#b8a888;margin-top:10px;text-align:center;line-height:1.75;max-width:950px}
+</style></head><body>
+<h1>正当防卫案例 · 水彩第一人称完整动画（16:9）</h1>
+<div class="sub">开头温馨 → 醉汉围殴绝望 → 折叠小刀破局 → 法庭无罪完美收尾<br>Veil 风格分层音乐随剧情变调 · 点播放后点录制导出视频文件单独发送</div>
+<div class="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
+<div class="bar">
+<button class="primary" id="playBtn" onclick="togglePlay()">▶ 播放（带 Veil 音乐）</button>
+<button onclick="jumpBeat(0)">第一幕 温馨</button>
+<button onclick="jumpBeat(2)">第二幕 绝望</button>
+<button onclick="jumpBeat(5)">第三幕 破局</button>
+<button onclick="jumpBeat(8)">第四幕 完美收尾</button>
+<button id="recBtn" onclick="toggleRec(this)">● 录制导出视频文件</button>
+<a id="dl" href="#">⬇ 下载视频文件</a>
+</div>
+<div class="tip" id="status">全长约60秒，11个分镜。录制方法：先点播放，再点录制，等播完（或随时点停止导出），点绿色按钮下载 webm 视频文件。</div>
+<script>
+var cv=document.getElementById('cv'),x=cv.getContext('2d'),W=1280,H=720;
+var BEATS=[
+{d:5200,t:'温馨 · 收工',c:'工地夫妻，收工了。她提着饭盒，在门口等我。',s:'site'},
+{d:5200,t:'温馨 · 回家路',c:'夕阳下牵着她的手——这一天，再累也值了。',s:'walk'},
+{d:5200,t:'绝望 · 醉汉拦路',c:'四个醉汉摇摇晃晃拦住去路，出言调戏。',s:'drunks'},
+{d:6200,t:'绝望 · 围殴',c:'“放开她！”——他们一拥而上，拳脚相向。',s:'beat'},
+{d:5200,t:'绝望 · 跌倒',c:'我被打倒在地，退无可退……她还在他们手里。',s:'fall'},
+{d:5200,t:'破局 · 折叠刀',c:'手，摸到了口袋里的折叠小刀。这是唯一的办法。',s:'knife'},
+{d:5200,t:'破局 · 反击',c:'刀光一闪，我挥刀反击，逼退围殴者！',s:'fight'},
+{d:5200,t:'破局 · 逃散',c:'他们四散逃窜。有人报了警，警察赶到。',s:'police'},
+{d:6200,t:'完美 · 法庭一审',c:'法庭上，我一字一句，陈述了当晚的一切。',s:'court1'},
+{d:5200,t:'完美 · 二审无罪',c:'二审维持原判——正当防卫，无罪！',s:'court2'},
+{d:6800,t:'完美 · 阳光回家',c:'阳光下，我们回家了。刑法第二十条，守护了我们。',s:'end'}];
+var TOTAL=BEATS.reduce(function(a,b){return a+b.d;},0);
+var beatStarts=[];(function(){var acc=0;for(var i=0;i<BEATS.length;i++){beatStarts.push(acc);acc+=BEATS[i].d;}})();
+var playing=false,t0=performance.now(),offset=0,curBeat=0;
+var speck=[];for(var i=0;i<420;i++)speck.push([Math.random()*W,Math.random()*H,Math.random()*2+.5,Math.random()*.16]);
+function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r);x.fill();}
+function wash(cx,cy,rx,ry,col,al){x.save();x.globalAlpha=al;x.fillStyle=col;x.shadowColor=col;x.shadowBlur=34;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill();x.restore();}
+function inkText(t,px,py,size,col,align){x.fillStyle=col;x.font='800 '+size+'px "Songti SC","STSong","SimSun",serif';x.textAlign=align||'left';x.fillText(t,px,py);x.textAlign='left';}
+function figure(cx,base,s,o){
+ // o:{dress,shirt,skin,hair,female,walk,wobble,armUp}
+ var bob=o.walk?Math.abs(Math.sin(o.walk))*6:0,wy=base-bob;
+ x.save();x.translate(cx,wy);if(o.wobble)x.rotate(Math.sin(o.wobble)*0.07);
+ x.fillStyle='rgba(60,40,20,.25)';x.beginPath();x.ellipse(0,4,42*s,10*s,0,0,7);x.fill();
+ var hipY=-118*s;
+ // legs
+ x.strokeStyle=o.pants||'#3a3f4a';x.lineWidth=13*s;x.lineCap='round';
+ var sw=o.walk?Math.sin(o.walk)*20*s:0;
+ x.beginPath();x.moveTo(-10*s,hipY);x.lineTo(-12*s+sw,0);x.stroke();x.beginPath();x.moveTo(10*s,hipY);x.lineTo(12*s-sw,0);x.stroke();
+ // body
+ if(o.female){x.fillStyle=o.dress;x.beginPath();x.moveTo(-26*s,hipY+34*s);x.lineTo(26*s,hipY+34*s);x.lineTo(34*s,-178*s);x.lineTo(-34*s,-178*s);x.closePath();x.fill();wash(0,-120*s,34*s,62*s,o.dress,.35);}
+ else{x.fillStyle=o.shirt;rr(-32*s,-182*s,64*s,72*s,16*s);wash(0,-150*s,30*s,38*s,o.shirt,.3);}
+ // arms
+ x.strokeStyle=o.skin;x.lineWidth=11*s;
+ var aL=o.armUp?-190*s:-104*s+sw*.4,aR=o.armUp?-160*s:-104*s-sw*.4;
+ x.beginPath();x.moveTo(-30*s,-168*s);x.lineTo(-46*s,aL);x.stroke();x.beginPath();x.moveTo(30*s,-168*s);x.lineTo(46*s,aR);x.stroke();
+ // head
+ x.fillStyle=o.skin;x.beginPath();x.arc(0,-208*s,27*s,0,7);x.fill();
+ x.fillStyle=o.hair;x.beginPath();x.arc(0,-216*s,28*s,Math.PI,0);x.fill();
+ if(o.female){x.beginPath();x.arc(0,-236*s,11*s,0,7);x.fill();x.fillRect(-29*s,-218*s,10*s,44*s);}
+ // simple face
+ x.fillStyle='#2b2118';
+ if(o.scared){x.beginPath();x.arc(-10*s,-206*s,3.2*s,0,7);x.arc(10*s,-206*s,3.2*s,0,7);x.fill();x.beginPath();x.ellipse(0,-192*s,5*s,7*s,0,0,7);x.fill();}
+ else if(o.drunk){x.strokeStyle='#2b2118';x.lineWidth=2.4*s;x.beginPath();x.moveTo(-15*s,-210*s);x.lineTo(-5*s,-208*s);x.moveTo(15*s,-210*s);x.lineTo(5*s,-208*s);x.stroke();x.beginPath();x.arc(0,-186*s,7*s,0,7);x.stroke();}
+ else{x.beginPath();x.arc(-10*s,-206*s,3*s,0,7);x.arc(10*s,-206*s,3*s,0,7);x.fill();x.strokeStyle='#2b2118';x.lineWidth=2.2*s;x.beginPath();x.arc(0,-196*s,10*s,Math.PI*.15,Math.PI*.85);x.stroke();}
+ x.restore();}
+function handFP(mode,now,p){
+ // first-person hands from bottom of frame
+ var shake=mode==='cover'?Math.sin(now/40)*7:0;
+ function hand(hx,hy,angle,skin){
+  x.save();x.translate(hx+shake,hy);x.rotate(angle);
+  x.fillStyle='#4a5a74';x.fillRect(-26,60,52,180); // sleeve
+  x.fillStyle=skin||'#eec39a';x.beginPath();x.ellipse(0,0,30,38,0,0,7);x.fill();
+  x.strokeStyle='#c99a68';x.lineWidth=3;
+  for(var f=-1;f<=1;f++){x.beginPath();x.moveTo(f*14,-24);x.lineTo(f*15,-52);x.stroke();}
+  x.restore();}
+ if(mode==='hold'){hand(540,660,-.5);hand(742,660,.5);x.strokeStyle='#eec39a';x.lineWidth=16;x.lineCap='round';x.beginPath();x.moveTo(565,640);x.lineTo(717,640);x.stroke();}
+ else if(mode==='cover'){hand(430,610,-.9);hand(850,610,.9);}
+ else if(mode==='reach'){hand(500,680,-.4);hand(800,700,.4);}
+ else if(mode==='knife'){
+  hand(880,640,-.7);
+  var open=p; // 0..1 unfold
+  x.save();x.translate(905,585);x.rotate(-.9);
+  x.fillStyle='#7a4a21';rr(-12,-8,26,86,8); // handle
+  x.save();x.rotate(-open*1.9);x.fillStyle='#cfd8e2';x.beginPath();x.moveTo(-8,0);x.lineTo(10,0);x.lineTo(9,-118);x.lineTo(-4,-138);x.closePath();x.fill();x.strokeStyle='#8fa0b3';x.lineWidth=2;x.stroke();x.restore();
+  if(open>.7){x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.moveTo(0,-120);x.lineTo(26,-70);x.lineTo(2,-66);x.closePath();x.fill();}
+  x.restore();}
+ else if(mode==='fight'){
+  hand(900,620,-.8);
+  x.save();x.translate(925,560);x.rotate(-.9+Math.sin(now/90)*.35);
+  x.fillStyle='#7a4a21';rr(-12,-8,26,86,8);
+  x.fillStyle='#e8eef4';x.beginPath();x.moveTo(-8,0);x.lineTo(10,0);x.lineTo(9,-150);x.lineTo(-4,-172);x.closePath();x.fill();
+  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=7;x.beginPath();x.arc(-120,-40,150,Math.PI*1.05,Math.PI*1.45);x.stroke();x.restore();}
+ else if(mode==='raise'){hand(500,670,-.5);hand(790,640,-.4);}
+ else{hand(360,690,-.35);hand(920,690,.35);}}
+function stamp(txt,cx,cy,scale,rot){x.save();x.translate(cx,cy);x.rotate(rot);x.scale(scale,scale);x.strokeStyle='#b3231b';x.lineWidth=7;x.beginPath();x.arc(0,0,86,0,7);x.stroke();x.fillStyle='#b3231b';x.font='800 52px "Songti SC","SimSun",serif';x.textAlign='center';x.fillText(txt,0,18);x.textAlign='left';x.restore();}
+function captionCard(text,p){
+ var shown=Math.floor(Math.min(text.length,p*text.length*1.4));
+ x.fillStyle='rgba(255,252,244,.92)';rr(64,576,1152,104,18);
+ x.strokeStyle='rgba(90,64,32,.5)';x.lineWidth=2;x.beginPath();x.roundRect(64,576,1152,104,18);x.stroke();
+ x.fillStyle='#2e2418';x.font='700 34px "Songti SC","SimSun",serif';x.fillText(text.slice(0,shown),96,642);
+ if(shown<text.length&&Math.floor(performance.now()/400)%2===0)x.fillRect(96+x.measureText(text.slice(0,shown)).width+6,612,16,34);}
+function paperBase(topCol,botCol){
+ var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,topCol);g.addColorStop(1,botCol);x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(90,64,32,.5)';for(var i=0;i<speck.length;i++){x.globalAlpha=speck[i][3];x.beginPath();x.arc(speck[i][0],speck[i][1],speck[i][2],0,7);x.fill();}x.globalAlpha=1;}
+function drawScene(b,bt,p,now){
+ var s=b.s;
+ if(s==='site'||s==='walk'){
+  paperBase('#f6cf8e','#e8a86b');wash(1050,140,260,120,'#ffb35c',.5);wash(640,560,900,150,'#c98a52',.35);
+  x.strokeStyle='rgba(90,52,24,.75)';x.lineWidth=7;
+  x.strokeRect(90,180,330,340);for(var i=0;i<4;i++){x.beginPath();x.moveTo(90,265+i*85);x.lineTo(420,265+i*85);x.stroke();}
+  x.lineWidth=5;x.beginPath();x.moveTo(420,180);x.lineTo(420,60);x.lineTo(760,60);x.moveTo(760,60);x.lineTo(760,150);x.stroke();
+  x.fillStyle='rgba(90,52,24,.8)';x.fillRect(700,150,120,26);
+  x.fillStyle='#8a5a33';x.fillRect(0,540,W,180);
+  wash(640,610,700,60,'#a8743f',.5);
+  figure(880,560,1.05,{female:true,dress:'#b3231b',skin:'#f0c297',hair:'#241a12',walk:s==='walk'?now/240:0});
+  x.fillStyle='#d8dee6';rr(832,430,52,36,6);x.fillStyle='#8fa0b3';rr(832,418,52,14,6);
+  handFP(s==='walk'?'hold':'free',now,p);
+  if(s==='walk'){x.fillStyle='rgba(255,214,140,.9)';for(var l=0;l<3;l++){x.beginPath();x.arc(180+l*90,470,10,0,7);x.fill();}}
+ }
+ else if(s==='drunks'||s==='beat'||s==='fall'){
+  var dark=s==='fall';paperBase(dark?'#8d7a63':'#cbb493',dark?'#5d4c38':'#a98a5f');
+  wash(640,600,760,120,'#7d6240',.45);
+  x.fillStyle='#6e5636';x.fillRect(0,545,W,175);
+  var sh=s==='beat'?16:0;
+  figure(880,555,1.02,{female:true,dress:'#b3231b',skin:'#f0c297',hair:'#241a12',scared:true,walk:now/300});
+  var cols=['#5d6e46','#7a4a3a','#3f5a6e','#6e5a2e'];
+  for(var m=0;m<4;m++){
+   var mx=1020+m*72+Math.sin(now/300+m)*10,my=560+(s==='beat'?Math.sin(now/130+m)*14:0);
+   if(s==='fall')mx+=m*26;
+   figure(mx,my,1.12,{shirt:cols[m],skin:'#e88a6a',hair:'#1d150e',drunk:true,wobble:now/260+m,armUp:s!=='drunks',pants:'#33302a'});
+   x.save();x.translate(mx+52,my-190);x.rotate(Math.sin(now/200+m)*.4);x.fillStyle='#7fb069';rr(-8,-34,16,52,6);x.fillStyle='#cfe3b8';rr(-8,-44,16,12,4);x.restore();}
+  handFP(s==='drunks'?'reach':(s==='beat'?'cover':'reach'),now,p);
+  if(s==='fall'){x.save();x.translate(640,360);x.rotate(-.16);x.fillStyle='rgba(30,20,10,.28)';x.fillRect(-700,-420,1400,300);x.restore();}
+  if(s==='beat'){x.fillStyle='rgba(179,35,27,.85)';x.font='800 44px system-ui';x.fillText('砰！',430,250);x.fillText('住手！',760,300);}
+ }
+ else if(s==='knife'||s==='fight'||s==='police'){
+  paperBase('#cbb493','#8a6f47');wash(640,600,760,120,'#6e5636',.5);x.fillStyle='#5d4a30';x.fillRect(0,545,W,175);
+  if(s==='knife'){
+   wash(640,360,420,240,'#e8dcc0',.55);
+   handFP('knife',now,Math.min(1,p*1.6));
+   inkText('折叠小刀',640,240,54,'#4a3319','center');
+  }else if(s==='fight'){
+   figure(980,555,1.05,{shirt:'#5d6e46',skin:'#e88a6a',hair:'#1d150e',drunk:true,wobble:now/180});
+   figure(1120,555,1.05,{shirt:'#7a4a3a',skin:'#e88a6a',hair:'#1d150e',drunk:true,wobble:now/200+2});
+   figure(840,560,.95,{female:true,dress:'#b3231b',skin:'#f0c297',hair:'#241a12',scared:true});
+   handFP('fight',now,p);
+  }else{
+   figure(880,555,1.02,{female:true,dress:'#b3231b',skin:'#f0c297',hair:'#241a12'});
+   figure(1080,555,1.1,{shirt:'#3f5a6e',skin:'#e88a6a',hair:'#1d150e',drunk:true,wobble:now/150,walk:now/200});
+   figure(1180,555,1.1,{shirt:'#6e5a2e',skin:'#e88a6a',hair:'#1d150e',drunk:true,wobble:now/170+3,walk:now/220});
+   wash(180,180,220,120,'rgba(80,140,255,.5)',.5);wash(180,180,120,80,'rgba(255,70,70,.45)',.5);
+   handFP('reach',now,p);}
+ }
+ else if(s==='court1'||s==='court2'){
+  paperBase('#e9dfca','#cdbb96');wash(640,300,700,260,'#e3d3ae',.5);
+  x.fillStyle='#8a6f47';x.fillRect(0,520,W,200);
+  for(var c=0;c<4;c++){x.fillStyle='#a98a5f';x.fillRect(90+c*330,90,44,430);}
+  x.fillStyle='#7a3b2e';x.beginPath();x.arc(640,120,52,0,7);x.fill();x.fillStyle='#f2c14e';x.font='34px system-ui';x.textAlign='center';x.fillText('⚖',640,133);x.textAlign='left';
+  x.fillStyle='#5d4226';rr(330,330,620,150,14);
+  figure(640,345,1.15,{shirt:'#232323',skin:'#eec39a',hair:'#151515',pants:'#232323'});
+  x.fillStyle='#232323';rr(590,255,100,26,8);
+  x.fillStyle='#3a2c1c';rr(560,478,160,60,10);
+  x.save();x.translate(880,430);x.rotate(Math.sin(Math.min(1,p*2)*Math.PI)*.5*(p<.5?1:0));x.fillStyle='#8a5a33';x.fillRect(-8,-70,16,90);x.fillStyle='#5d4226';rr(-42,-96,84,30,12);x.restore();
+  if(s==='court2'&&p>.45)stamp('无  罪',640,300,Math.min(1,(p-.45)*2.4),-.16);
+  if(s==='court1'&&p>.5)stamp('审理中',640,300,.8,.1);
+  handFP('free',now,p);
+ }
+ else{ // end
+  paperBase('#f6d9a0','#eab87e');wash(1050,130,300,140,'#ffd98a',.6);wash(640,580,820,140,'#d9a05e',.45);
+  x.fillStyle='#9a7a4e';x.fillRect(140,240,1000,300);
+  x.fillStyle='#c9a86f';for(var st2=0;st2<4;st2++)x.fillRect(90-st2*22,540+st2*34,1100,26);
+  x.fillStyle='#7a5a33';x.font='800 40px "Songti SC","SimSun",serif';x.textAlign='center';x.fillText('法院',640,320);x.textAlign='left';
+  figure(560,575,1.12,{shirt:'#4a5a74',skin:'#eec39a',hair:'#241a12'});
+  figure(720,575,1.05,{female:true,dress:'#b3231b',skin:'#f0c297',hair:'#241a12'});
+  handFP('hold',now,p);
+  if(p>.5)stamp('正当防卫',1080,180,Math.min(1,(p-.5)*2),-.2);}
+}
+function draw(now){
+ var t=playing?(now-t0+offset)%TOTAL:offset;
+ var bi=0;for(var i=0;i<BEATS.length;i++){if(t>=beatStarts[i])bi=i;}
+ curBeat=bi;var b=BEATS[bi],bt=t-beatStarts[bi],p=Math.min(1,bt/b.d);
+ x.save();
+ if(b.s==='beat'){x.translate((Math.random()-.5)*22,(Math.random()-.5)*16);}
+ if(b.s==='fall'){x.translate(0,Math.sin(now/900)*4);}
+ drawScene(b,bt,p,now);
+ x.restore();
+ // act title
+ x.globalAlpha=Math.min(1,p*4);inkText(b.t,56,84,44,'#3a2a16');x.fillStyle='#b3231b';x.fillRect(56,98,Math.min(360,p*700),7);x.globalAlpha=1;
+ // ink transition at beat start
+ if(bt<450){x.fillStyle='rgba(38,26,14,'+(0.55*(1-bt/450))+')';for(var w2=0;w2<5;w2++)x.fillRect(0,w2*144,W*(1-bt/450),144);}
+ captionCard(b.c,p);
+ // progress
+ x.fillStyle='rgba(58,42,22,.25)';rr(56,692,1168,8,4);x.fillStyle='#b3231b';rr(56,692,1168*(t/TOTAL),8,4);
+ x.fillStyle='rgba(58,42,22,.85)';x.font='600 19px system-ui';x.textAlign='right';x.fillText('♪ Veil 音乐 · 水彩第一人称16:9',1224,684);x.textAlign='left';
+ requestAnimationFrame(draw);}
+requestAnimationFrame(draw);
+// Veil layered music, mood by act group
+var AC=null,master=null,mdest=null,musicOn=true,chordStep=0;
+var MOODS={
+ warm:[[196,246.9,293.7,392],[174.6,220,261.6,349.2],[164.8,196,246.9,329.6],[196,293.7,392,493.9]],
+ dark:[[110,130.8,164.8,220],[103.8,130.8,155.6,207.7],[98,146.8,196,261.6],[87.3,110,164.8,220]],
+ tense:[[110,116.5,164.8,220],[110,130.8,164.8,233.1],[98,103.8,146.8,196],[130.8,138.6,196,261.6]],
+ bright:[[261.6,329.6,392,523.3],[220,261.6,329.6,440],[174.6,220,349.2,440],[196,246.9,392,587.3]]};
+function moodOfBeat(i){return i<2?'warm':i<5?'dark':i<8?'tense':'bright';}
+function env(g,t,a,peak,dur){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.linearRampToValueAtTime(0,t+dur);}
+function padNote(f,t,dur){var o=AC.createOscillator(),gn=AC.createGain(),fl=AC.createBiquadFilter();o.type='triangle';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=900;env(gn,t,.7,.048,dur);o.connect(fl);fl.connect(gn);gn.connect(master);o.start(t);o.stop(t+dur+.2);}
+function bassNote(f,t,dur){var o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.value=f;env(gn,t,.08,.1,dur);o.connect(gn);gn.connect(master);o.start(t);o.stop(t+dur+.2);}
+function pluck(f,t){var o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.value=f;env(gn,t,.01,.06,1.3);o.connect(gn);gn.connect(master);o.start(t);o.stop(t+1.4);}
+function startMusic(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();
+ var comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.connect(AC.destination);
+ master=AC.createGain();master.gain.value=.9;master.connect(comp);
+ var dly=AC.createDelay();dly.delayTime.value=.42;var fb=AC.createGain();fb.gain.value=.38;var wet=AC.createGain();wet.gain.value=.42;var dfl=AC.createBiquadFilter();dfl.type='lowpass';dfl.frequency.value=2200;master.connect(dly);dly.connect(dfl);dfl.connect(fb);fb.connect(dly);dly.connect(wet);wet.connect(comp);
+ mdest=AC.createMediaStreamDestination();master.connect(mdest);
+ var chord=function(){if(!musicOn)return;var mood=moodOfBeat(curBeat),set=MOODS[mood],c=set[chordStep%set.length];var t=AC.currentTime+.06;c.forEach(function(f){padNote(f,t,3.4);});bassNote(c[0]/2,t,3.1);chordStep++;};
+ var arp=function(){if(!musicOn)return;var mood=moodOfBeat(curBeat);var base=mood==='dark'?220:mood==='tense'?330:440;var scale=[1,1.189,1.335,1.498,1.782,2];pluck(base*scale[Math.floor(Math.random()*scale.length)],AC.currentTime+.03);};
+ chord();setInterval(chord,3000);setInterval(arp,450);}
+function togglePlay(){startMusic();if(AC&&AC.state==='suspended')AC.resume();playing=!playing;if(playing)t0=performance.now();var b=document.getElementById('playBtn');b.textContent=playing?'❚❚ 暂停':'▶ 播放（带 Veil 音乐）';}
+function jumpBeat(i){offset=beatStarts[i];t0=performance.now();if(!playing)togglePlay();}
+var rec=null,chunks=[];
+function toggleRec(btn){
+ startMusic();if(AC.state==='suspended')AC.resume();
+ if(rec&&rec.state==='recording'){rec.stop();return;}
+ if(!playing)togglePlay();
+ chunks=[];var vs=cv.captureStream(30);var tracks=[];var vt=vs.getVideoTracks();for(var j=0;j<vt.length;j++)tracks.push(vt[j]);if(mdest){var at=mdest.stream.getAudioTracks();for(var m=0;m<at.length;m++)tracks.push(at[m]);}
+ rec=new MediaRecorder(new MediaStream(tracks),{mimeType:'video/webm',videoBitsPerSecond:10000000});
+ rec.ondataavailable=function(ev){chunks.push(ev.data);};
+ rec.onstop=function(){var bl=new Blob(chunks,{type:'video/webm'});var a=document.getElementById('dl');a.href=URL.createObjectURL(bl);a.download='zhengdang-weifang-case-169.webm';a.style.display='inline-block';btn.textContent='● 录制导出视频文件';document.getElementById('status').textContent='录制完成！点绿色按钮下载视频文件（webm，1280×720，含Veil音乐）。';};
+ rec.start(200);btn.textContent='■ 停止并导出';document.getElementById('status').textContent='正在录制… 从头播放全片约60秒，录完点■导出下载。';}
+</script></body></html>
