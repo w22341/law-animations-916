@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>普法动画 · 纯全屏</title>
+<style>
+html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden}
+.stage{position:absolute;inset:0;margin:auto;width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:#f2e8d5}
+canvas{width:100%;height:100%;display:block}
+#dl{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2ecc71;color:#04240f;font:800 16px system-ui;padding:12px 22px;border-radius:999px;text-decoration:none;z-index:9}
+</style></head><body>
+<div class="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
+<a id="dl" href="#">下载视频文件</a>
+<script>
+var cv=document.getElementById('cv'),x=cv.getContext('2d'),W=1280,H=720;
+var CASES=[
+['正当防卫','深夜家门口','🛡️','2014年三亚，水泥工陈某杰护妻……四个醉汉围殴，退无可退。','摸到折叠小刀挥刀反击，一死三伤——绝境破局！','一审二审均判正当防卫无罪！阳光下，回家。'],
+['撞飞手机索赔','商场外步道','📱','手机被撞飞摔碎，对方转身还想走……','停下！拍照留证，拦下索赔。','证据齐全，赔偿到位，手机修好。'],
+['民事责任','社区调解室','🤝','邻里纠纷越闹越大，双方僵持不下……','坐下来，摆事实讲证据，社区调解。','调解书落笔，两家握手言和。'],
+['日常民事','花园住宅区','🏡','楼上漏水泡了天花板，邻居却避而不见……','拍照留证，书面告知，限期处理。','维修赔偿谈妥，邻里重归和气。'],
+['社区治安','幸福里楼道','🌙','深夜楼道传来可疑声，家人整夜不安……','不开门，先报警，再调取监控留证。','警察及时处理，夜里终于安稳。'],
+['道路交通','滨江十字路口','🚗','刮擦后对方想私了逃逸，现场一片混乱……','停车、拍照、报警，保护好现场。','交警定责清晰，保险顺利理赔。'],
+['网络隐私','家中书房','💻','照片被盗发到网上，对方还出言威胁……','截图存证，平台投诉，同步报警。','账号找回，侵权帖删除，对方道歉。'],
+['刑法红线','车站商业街','🚫','朋友怂恿“顺手拿一下”，红线就在眼前……','转身拒绝！不占不义之财。','清清白白回家，朋友也收了手。'],
+['行政维权','政务大厅','🏛️','申请被拒，跑了三趟仍无结果……','整理全部材料，依法申请行政复议。','复议通过，问题终于解决。'],
+['消费维权','商场柜台','🛍️','买到假货，商家翻脸不认账……','发票录音齐全，12315投诉维权。','退一赔三到账，商家下架整改。'],
+['租房纠纷','出租房前','🏠','退房时押金被扣，房东还失联了……','合同与验收单齐全，起诉索回押金。','押金全额退回，新租生活安心。'],
+['借贷债务','借贷双方','💳','钱借出去不还，催了多次毫无音讯……','借条转账记录齐全，向法院起诉。','判决生效执行，借款如数归还。'],
+['保险理赔','医院窗口','📄','出险后却被拒赔，医药费压得喘不过气……','备齐条款与病历，正式申诉理赔。','理赔款顺利到账，医疗无忧。'],
+['劳动权益','公司办公室','🧑‍💼','加班费被克扣，老板还翻脸不认……','考勤证据齐全，申请劳动仲裁。','仲裁胜诉，工资加班费全补发。'],
+['婚姻家庭','家中客厅','💍','争执升级，财产抚养毫无章法……','冷静协商，把约定写成书面协议。','协议落定，各自安好，孩子安心。'],
+['继承','公证处','📜','亲人离世，遗产归属爆发纠纷……','遗嘱公证证据齐全，依法办理继承。','手续齐全办妥，家人重归和睦。'],
+['未成年与校园','校园门口','🎒','孩子被欺负却不敢说，整个人缩着……','留好证据，找学校并报警保护孩子。','校园恢复安宁，孩子重展笑颜。'],
+['医患纠纷','医院大厅','🏥','就医记录缺失，沟通陷入僵局……','依法申请病历复印，理性调解。','调解成功，医患彼此理解。']];
+var OPEN=[
+['开局 · 普法小游戏','一分钟，看懂身边最常见的坑','⚖️','普通人法律自保小游戏','先留证，再维权'],
+['开局 · 你被骗过吗','别急着信，先核实，再付款','❓','你被骗过吗？','对方催你时，越要冷静'],
+['开局 · 证据先留好','截图、录音、合同，都别删','📸','证据先留好','冷静行动，依法维权']];
+var BEATS=[];
+OPEN.forEach(function(o,i){BEATS.push({d:4200,act:'开局',title:o[0],cap:o[1],tip:o[4],prop:o[2],place:'',caseName:o[3],scene:'open'+i});});
+CASES.forEach(function(c,ci){
+ BEATS.push({d:3600,act:'绝望',title:'绝望 · '+c[0],cap:c[3],tip:c[1],prop:c[2],place:c[1],caseName:c[0],ci:ci,scene:'bad'});
+ BEATS.push({d:3600,act:'破局',title:'破局 · '+c[0],cap:c[4],tip:c[1],prop:c[2],place:c[1],caseName:c[0],ci:ci,scene:'break'});
+ BEATS.push({d:3800,act:'完美',title:'完美 · '+c[0],cap:c[5],tip:c[1],prop:c[2],place:c[1],caseName:c[0],ci:ci,scene:'good'});});
+var TOTAL=BEATS.reduce(function(a,b){return a+b.d;},0),starts=[];(function(){var a=0;for(var i=0;i<BEATS.length;i++){starts.push(a);a+=BEATS[i].d;}})();
+var playing=false,t0=performance.now(),offset=0,curBeat=0;
+var speck=[];for(var i=0;i<420;i++)speck.push([Math.random()*W,Math.random()*H,Math.random()*2+.5,Math.random()*.15]);
+function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r);x.fill();}
+function wash(cx,cy,rx,ry,col,al){x.save();x.globalAlpha=al;x.fillStyle=col;x.shadowColor=col;x.shadowBlur=34;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill();x.restore();}
+function inkText(t,px,py,size,col,align){x.fillStyle=col;x.font='800 '+size+'px "Songti SC","STSong","SimSun",serif';x.textAlign=align||'left';x.fillText(t,px,py);x.textAlign='left';}
+function paper(top,bot){var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='rgba(90,64,32,.5)';for(var i=0;i<speck.length;i++){x.globalAlpha=speck[i][3];x.beginPath();x.arc(speck[i][0],speck[i][1],speck[i][2],0,7);x.fill();}x.globalAlpha=1;}
+function figure(cx,base,s,o){
+ var bob=o.walk?Math.abs(Math.sin(o.walk))*6:0,wy=base-bob;
+ x.save();x.translate(cx,wy);if(o.wobble)x.rotate(Math.sin(o.wobble)*0.07);
+ x.fillStyle='rgba(60,40,20,.25)';x.beginPath();x.ellipse(0,4,42*s,10*s,0,0,7);x.fill();
+ var hipY=-118*s;x.strokeStyle=o.pants||'#3a3f4a';x.lineWidth=13*s;x.lineCap='round';var sw=o.walk?Math.sin(o.walk)*20*s:0;
+ x.beginPath();x.moveTo(-10*s,hipY);x.lineTo(-12*s+sw,0);x.stroke();x.beginPath();x.moveTo(10*s,hipY);x.lineTo(12*s-sw,0);x.stroke();
+ if(o.female){x.fillStyle=o.dress;x.beginPath();x.moveTo(-26*s,hipY+34*s);x.lineTo(26*s,hipY+34*s);x.lineTo(34*s,-178*s);x.lineTo(-34*s,-178*s);x.closePath();x.fill();wash(0,-120*s,34*s,62*s,o.dress,.35);}
+ else{x.fillStyle=o.shirt;rr(-32*s,-182*s,64*s,72*s,16*s);wash(0,-150*s,30*s,38*s,o.shirt,.3);}
+ x.strokeStyle=o.skin;x.lineWidth=11*s;var aL=o.armUp?-190*s:-104*s+sw*.4,aR=o.armUp?-160*s:-104*s-sw*.4;
+ x.beginPath();x.moveTo(-30*s,-168*s);x.lineTo(-46*s,aL);x.stroke();x.beginPath();x.moveTo(30*s,-168*s);x.lineTo(46*s,aR);x.stroke();
+ x.fillStyle=o.skin;x.beginPath();x.arc(0,-208*s,27*s,0,7);x.fill();
+ x.fillStyle=o.hair;x.beginPath();x.arc(0,-216*s,28*s,Math.PI,0);x.fill();
+ if(o.female){x.beginPath();x.arc(0,-236*s,11*s,0,7);x.fill();x.fillRect(-29*s,-218*s,10*s,44*s);}
+ x.fillStyle='#2b2118';x.strokeStyle='#2b2118';x.lineWidth=2.4*s;
+ if(o.expr==='scared'){x.beginPath();x.arc(-10*s,-206*s,3.2*s,0,7);x.arc(10*s,-206*s,3.2*s,0,7);x.fill();x.beginPath();x.ellipse(0,-192*s,5*s,7*s,0,0,7);x.fill();x.beginPath();x.moveTo(-16*s,-216*s);x.lineTo(-5*s,-211*s);x.moveTo(16*s,-216*s);x.lineTo(5*s,-211*s);x.stroke();}
+ else if(o.expr==='determined'){x.beginPath();x.arc(-10*s,-206*s,3.2*s,0,7);x.arc(10*s,-206*s,3.2*s,0,7);x.fill();x.beginPath();x.moveTo(-16*s,-218*s);x.lineTo(-4*s,-209*s);x.moveTo(16*s,-218*s);x.lineTo(4*s,-209*s);x.stroke();x.beginPath();x.moveTo(-9*s,-190*s);x.lineTo(9*s,-190*s);x.stroke();}
+ else if(o.expr==='hostile'){x.beginPath();x.moveTo(-15*s,-212*s);x.lineTo(-4*s,-207*s);x.moveTo(15*s,-212*s);x.lineTo(4*s,-207*s);x.stroke();x.beginPath();x.arc(0,-188*s,8*s,Math.PI*1.15,Math.PI*1.85);x.stroke();}
+ else{x.beginPath();x.arc(-10*s,-206*s,3*s,0,7);x.arc(10*s,-206*s,3*s,0,7);x.fill();x.beginPath();x.arc(0,-196*s,10*s,Math.PI*.15,Math.PI*.85);x.stroke();}
+ x.restore();}
+function handFP(mode,now,p,prop){
+ var shake=mode==='cover'?Math.sin(now/40)*7:0;
+ function hand(hx,hy,angle){x.save();x.translate(hx+shake,hy);x.rotate(angle);x.fillStyle='#4a5a74';x.fillRect(-26,60,52,180);x.fillStyle='#eec39a';x.beginPath();x.ellipse(0,0,30,38,0,0,7);x.fill();x.strokeStyle='#c99a68';x.lineWidth=3;for(var f=-1;f<=1;f++){x.beginPath();x.moveTo(f*14,-24);x.lineTo(f*15,-52);x.stroke();}x.restore();}
+ if(mode==='cover'){hand(430,610,-.9);hand(850,610,.9);}
+ else if(mode==='holdprop'){hand(500,680,-.4);hand(800,690,.4);x.save();x.translate(845,560);x.rotate(Math.sin(now/300)*.08);var pg=x.createRadialGradient(0,0,8,0,0,86);pg.addColorStop(0,'rgba(255,230,160,.95)');pg.addColorStop(1,'rgba(255,180,60,.1)');x.fillStyle=pg;x.beginPath();x.arc(0,0,86,0,7);x.fill();x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.arc(0,0,62,0,7);x.fill();x.font='68px system-ui';x.textAlign='center';x.fillText(prop,0,25);x.textAlign='left';x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=6;x.beginPath();x.arc(0,0,96,Math.PI*1.1,Math.PI*1.5);x.stroke();x.restore();}
+ else if(mode==='reach'){hand(500,680,-.4);hand(810,690,.4);}
+ else if(mode==='raise'){hand(520,665,-.5);hand(790,645,-.4);}
+ else{hand(360,690,-.35);hand(920,690,.35);}}
+function stamp(txt,cx,cy,scale,rot){x.save();x.translate(cx,cy);x.rotate(rot);x.scale(scale,scale);x.strokeStyle='#b3231b';x.lineWidth=7;x.beginPath();x.arc(0,0,84,0,7);x.stroke();x.fillStyle='#b3231b';x.font='800 46px "Songti SC","SimSun",serif';x.textAlign='center';x.fillText(txt,0,16);x.textAlign='left';x.restore();}
+function captionCard(text,p){
+ var shown=Math.floor(Math.min(text.length,p*text.length*1.5));
+ x.fillStyle='rgba(255,252,244,.93)';rr(64,576,1152,104,18);x.strokeStyle='rgba(90,64,32,.5)';x.lineWidth=2;x.beginPath();x.roundRect(64,576,1152,104,18);x.stroke();
+ x.fillStyle='#2e2418';x.font='700 33px "Songti SC","SimSun",serif';x.fillText(text.slice(0,shown),96,642);
+ if(shown<text.length&&Math.floor(performance.now()/400)%2===0)x.fillRect(96+x.measureText(text.slice(0,shown)).width+6,612,15,32);}
+function skyline(col,now){x.fillStyle=col;for(var i=0;i<12;i++){var bx=((i*137-now/45)%1450+1450)%1450-90,bh=120+(i%4)*44;x.fillRect(bx,560-bh,92,bh);}x.fillStyle='rgba(255,214,120,.75)';for(var j=0;j<26;j++){var wx=(j*173)%1240+20,wy=300+(j%5)*44;x.fillRect(wx,wy,14,10);}}
+function drawBeat(b,bt,p,now){
+ var act=b.act;
+ if(b.scene.indexOf('open')===0){
+  paper('#f6cf8e','#e8a86b');wash(640,320,520,240,'#ffb35c',.4);wash(1050,140,260,120,'#ffd98a',.55);
+  skyline('rgba(122,84,40,.5)',now);x.fillStyle='#8a5a33';x.fillRect(0,540,W,180);
+  var pop=Math.min(1,p*2.2);
+  x.save();x.translate(640,330);x.scale(pop,pop);
+  var pg=x.createRadialGradient(0,0,10,0,0,150);pg.addColorStop(0,'rgba(255,240,200,.95)');pg.addColorStop(1,'rgba(255,180,60,.08)');x.fillStyle=pg;x.beginPath();x.arc(0,0,150,0,7);x.fill();
+  x.fillStyle='rgba(255,252,244,.96)';x.beginPath();x.arc(0,0,112,0,7);x.fill();x.font='120px system-ui';x.textAlign='center';x.fillText(b.prop,0,44);x.textAlign='left';x.restore();
+  figure(880,560,1.02,{female:true,dress:'#b3231b',skin:'#f0c297',hair:'#241a12',walk:now/260});
+  handFP(b.scene==='open2'?'holdprop':'free',now,p,b.prop);
+  return;}
+ var pal=act==='绝望'?['#b7a27e','#6e5636','#54402a']:act==='破局'?['#e8c491','#a8743f','#6e4a26']:['#f6d9a0','#eab87e','#9a743f'];
+ paper(pal[0],pal[1]);wash(1080,130,240,110,'#ffd98a',act==='完美'?.65:.3);wash(300,520,420,130,pal[2],.35);
+ skyline('rgba(80,56,28,.5)',now);x.fillStyle=pal[2];x.fillRect(0,545,W,175);wash(640,600,760,110,pal[2],.4);
+ x.fillStyle='rgba(255,252,244,.85)';x.font='600 26px system-ui';x.fillText('📍 '+b.place,56,150);
+ if(act==='绝望'){
+  figure(560,560,1.08,{female:true,dress:'#b3231b',skin:'#f0c297',hair:'#241a12',expr:'scared',walk:now/320});
+  figure(880,560,1.18,{shirt:'#5d4a3a',skin:'#e88a6a',hair:'#1d150e',expr:'hostile',armUp:true,wobble:now/240,pants:'#33302a'});
+  figure(1030,560,1.12,{shirt:'#3f5a6e',skin:'#e88a6a',hair:'#1d150e',expr:'hostile',armUp:true,wobble:now/260+2,pants:'#33302a'});
+  x.save();x.translate(900,330);x.font='72px system-ui';x.textAlign='center';x.fillText(b.prop,0,20);x.textAlign='left';x.restore();
+  handFP('cover',now,p);
+  x.fillStyle='rgba(30,20,10,.22)';x.fillRect(0,0,W,130);
+ }else if(act==='破局'){
+  figure(560,560,1.08,{female:true,dress:'#b3231b',skin:'#f0c297',hair:'#241a12',expr:'determined'});
+  figure(960,560,1.18,{shirt:'#5d4a3a',skin:'#e88a6a',hair:'#1d150e',expr:'hostile',wobble:now/150,walk:now/300,pants:'#33302a'});
+  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=8;x.beginPath();x.arc(760,330,180,Math.PI*1.05,Math.PI*1.5);x.stroke();
+  handFP('holdprop',now,p,b.prop);
+ }else{
+  figure(560,560,1.08,{female:true,dress:'#b3231b',skin:'#f0c297',hair:'#241a12',expr:'smile',walk:now/280});
+  figure(760,560,1.12,{shirt:'#4a5a74',skin:'#eec39a',hair:'#241a12',expr:'smile'});
+  handFP('raise',now,p);
+  if(b.ci===0&&p>.35){x.save();x.globalAlpha=Math.min(1,(p-.35)*3);x.fillStyle='#b3231b';x.font='800 84px "Songti SC","SimSun",serif';x.textAlign='center';x.fillText('正当防卫 · 无罪',640,300);x.fillStyle='#3a2a16';x.font='700 30px system-ui';x.fillText('2014三亚案 · 一审二审',640,348);x.textAlign='left';x.restore();}
+  else if(p>.45)stamp('完 美',1080,190,Math.min(1,(p-.45)*2.2),-.18);
+  x.strokeStyle='#2e9e5b';x.lineWidth=10;x.lineCap='round';x.beginPath();x.arc(210,300,44,0,7);x.stroke();x.beginPath();x.moveTo(182,300);x.lineTo(202,322);x.lineTo(240,278);x.stroke();}}
+function hud(b,p,now){
+ var act=b.act;
+ var goal=act==='绝望'?'护住她，活下去':act==='破局'?'留证反击，破局！':act==='完美'?'依法解决，完美收尾':'看懂身边的坑';
+ var hp=act==='绝望'?Math.round(100-p*65):act==='破局'?Math.round(35+p*27):act==='完美'?Math.round(62+p*38):100;
+ var ev=act==='绝望'?8:act==='破局'?Math.round(8+p*62):95;
+ var law=act==='绝望'?20:act==='破局'?Math.round(20+p*35):98;
+ var emo=act==='绝望'?Math.round(90-p*60):act==='破局'?Math.round(30+p*30):95;
+ x.fillStyle='rgba(24,32,44,.88)';rr(56,158,560,46,12);x.fillStyle='#ffd98a';x.font='700 24px system-ui';x.fillText('任务：'+goal,76,190);
+ x.fillStyle='rgba(24,32,44,.88)';rr(56,212,560,34,10);x.fillStyle='#ffb340';rr(66,224,540*p,12,6);x.fillStyle='#fff';x.font='600 19px system-ui';x.fillText(b.act+'进度',76,237);
+ x.fillStyle='rgba(24,32,44,.88)';rr(880,26,344,128,16);
+ x.fillStyle='#ff6b5e';x.font='800 26px system-ui';x.fillText('♥ '+hp,906,66);
+ x.fillStyle='rgba(255,255,255,.25)';rr(966,48,238,14,7);x.fillStyle='#ff6b5e';rr(966,48,238*hp/100,14,7);
+ x.fillStyle='#fff';x.font='700 23px system-ui';x.fillText('法律 '+law+'   证据 '+ev+'   情绪 '+emo,906,112);
+ x.fillStyle='#9fc3e8';x.font='600 19px system-ui';x.fillText(b.place||'开局动画',906,140);
+ x.fillStyle='rgba(24,32,44,.88)';rr(56,522,700,48,12);x.fillStyle='#fff';x.font='700 22px system-ui';x.fillText('背包：',72,554);
+ var slots=[b.prop,b.ci===0?'🔪折叠小刀':'📸证据',act==='完美'?'✅解决':'🔒未解锁'];
+ for(var si=0;si<3;si++){var sx=170+si*180;x.fillStyle=si===1&&act==='破局'?'#ffb340':'rgba(255,255,255,.14)';rr(sx,530,164,32,9);x.fillStyle=si===1&&act==='破局'?'#231600':'#fff';x.font='700 20px system-ui';x.fillText(slots[si],sx+12,553);}
+ var fx=1130,fy=330,fr2=98;
+ x.save();x.beginPath();x.arc(fx,fy,fr2,0,7);x.clip();
+ x.fillStyle='#f6cf8e';x.fillRect(fx-fr2,fy-fr2,fr2*2,fr2*2);
+ x.fillStyle='#eec39a';x.beginPath();x.arc(fx,fy+16,66,0,7);x.fill();
+ x.fillStyle='#241a12';x.beginPath();x.arc(fx,fy-28,68,Math.PI,0);x.fill();
+ x.fillStyle='#2b2118';x.strokeStyle='#2b2118';x.lineWidth=5;x.lineCap='round';
+ if(act==='绝望'){x.beginPath();x.arc(fx-28,fy+2,7,0,7);x.arc(fx+28,fy+2,7,0,7);x.fill();x.beginPath();x.moveTo(fx-46,fy-22);x.lineTo(fx-14,fy-12);x.moveTo(fx+46,fy-22);x.lineTo(fx+14,fy-12);x.stroke();x.beginPath();x.ellipse(fx,fy+42,12,16,0,0,7);x.fill();x.fillStyle='#7cc7ff';x.beginPath();x.moveTo(fx+58,fy-34);x.quadraticCurveTo(fx+76,fy-4,fx+58,fy+12);x.quadraticCurveTo(fx+40,fy-4,fx+58,fy-34);x.fill();}
+ else if(act==='破局'){x.beginPath();x.arc(fx-28,fy+2,7,0,7);x.arc(fx+28,fy+2,7,0,7);x.fill();x.beginPath();x.moveTo(fx-46,fy-26);x.lineTo(fx-14,fy-10);x.moveTo(fx+46,fy-26);x.lineTo(fx+14,fy-10);x.stroke();x.beginPath();x.moveTo(fx-18,fy+44);x.lineTo(fx+18,fy+44);x.stroke();}
+ else{x.beginPath();x.arc(fx-28,fy+2,7,0,7);x.arc(fx+28,fy+2,7,0,7);x.fill();x.beginPath();x.moveTo(fx-46,fy-20);x.lineTo(fx-14,fy-14);x.moveTo(fx+46,fy-20);x.lineTo(fx+14,fy-14);x.stroke();x.beginPath();x.arc(fx,fy+26,30,Math.PI*.18,Math.PI*.82);x.stroke();}
+ x.restore();
+ x.strokeStyle='#b3231b';x.lineWidth=6;var cl=34;
+ x.beginPath();x.moveTo(fx-fr2-10,fy-fr2+cl);x.lineTo(fx-fr2-10,fy-fr2-10);x.lineTo(fx-fr2+cl,fy-fr2-10);x.moveTo(fx+fr2-cl,fy-fr2-10);x.lineTo(fx+fr2+10,fy-fr2-10);x.lineTo(fx+fr2+10,fy-fr2+cl);x.moveTo(fx+fr2+10,fy+fr2-cl);x.lineTo(fx+fr2+10,fy+fr2+10);x.lineTo(fx+fr2-cl,fy+fr2+10);x.moveTo(fx-fr2+cl,fy+fr2+10);x.lineTo(fx-fr2-10,fy+fr2+10);x.lineTo(fx-fr2-10,fy+fr2-cl);x.stroke();
+ x.fillStyle='rgba(24,32,44,.88)';rr(fx-92,fy+fr2+14,184,36,10);x.fillStyle='#fff';x.font='700 21px system-ui';x.textAlign='center';x.fillText(b.ci===0?'主角 · 陈某杰':'主角',fx,fy+fr2+40);x.textAlign='left';}
+function draw(now){
+ var t=playing?(now-t0+offset)%TOTAL:offset;
+ var bi=0;for(var i=0;i<BEATS.length;i++)if(t>=starts[i])bi=i;
+ curBeat=bi;var b=BEATS[bi],bt=t-starts[bi],p=Math.min(1,bt/b.d);
+ x.save();if(b.act==='绝望')x.translate((Math.random()-.5)*14,(Math.random()-.5)*10);
+ drawBeat(b,bt,p,now);x.restore();
+ hud(b,p,now);
+ x.globalAlpha=Math.min(1,p*4+.25);
+ inkText(b.title,56,84,42,'#3a2a16');
+ x.fillStyle=b.act==='绝望'?'#5d4a3a':b.act==='破局'?'#b3231b':'#2e7d46';x.fillRect(56,98,Math.min(420,p*760),7);
+ x.globalAlpha=1;
+ if(bt<900){var aw=b.act==='开局'?'开局':b.act;x.save();x.globalAlpha=1-bt/900;x.translate(640,300);x.scale(1+bt/900*.3,1+bt/900*.3);x.font='800 92px "Songti SC","SimSun",serif';x.textAlign='center';x.fillStyle=b.act==='绝望'?'rgba(70,52,32,.85)':b.act==='破局'?'rgba(179,35,27,.9)':'rgba(46,125,70,.9)';x.fillText(aw,0,0);x.textAlign='left';x.restore();}
+ if(bt<450){x.fillStyle='rgba(38,26,14,'+(0.5*(1-bt/450))+')';for(var w2=0;w2<5;w2++)x.fillRect(0,w2*144,W*(1-bt/450),144);}
+ captionCard(b.cap,p);
+ x.fillStyle='rgba(58,42,22,.25)';rr(56,692,1168,8,4);x.fillStyle='#b3231b';rr(56,692,1168*(t/TOTAL),8,4);
+ x.fillStyle='rgba(58,42,22,.85)';x.font='600 19px system-ui';x.textAlign='right';x.fillText('♪ Veil 音乐 · 第'+(b.ci!==undefined?b.ci+1:'开局')+'关/共18关 · '+(bi+1)+'/'+BEATS.length,1224,684);x.textAlign='left';
+ requestAnimationFrame(draw);}
+requestAnimationFrame(draw);
+var AC=null,master=null,mdest=null,musicOn=true,chordStep=0;
+var MOODS={dark:[[110,130.8,164.8,220],[103.8,130.8,155.6,207.7],[98,146.8,196,261.6],[87.3,110,164.8,220]],tense:[[110,116.5,164.8,220],[110,130.8,164.8,233.1],[98,103.8,146.8,196],[130.8,138.6,196,261.6]],bright:[[261.6,329.6,392,523.3],[220,261.6,329.6,440],[174.6,220,349.2,440],[196,246.9,392,587.3]]};
+function moodOf(i){var a=BEATS[i].act;return a==='绝望'?'dark':a==='破局'?'tense':'bright';}
+function env(g,t,a,peak,dur){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.linearRampToValueAtTime(0,t+dur);}
+function padNote(f,t,dur){var o=AC.createOscillator(),gn=AC.createGain(),fl=AC.createBiquadFilter();o.type='triangle';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=900;env(gn,t,.7,.048,dur);o.connect(fl);fl.connect(gn);gn.connect(master);o.start(t);o.stop(t+dur+.2);}
+function bassNote(f,t,dur){var o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.value=f;env(gn,t,.08,.1,dur);o.connect(gn);gn.connect(master);o.start(t);o.stop(t+dur+.2);}
+function pluck(f,t){var o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.value=f;env(gn,t,.01,.06,1.3);o.connect(gn);gn.connect(master);o.start(t);o.stop(t+1.4);}
+function startMusic(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();var comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.connect(AC.destination);master=AC.createGain();master.gain.value=.9;master.connect(comp);var dly=AC.createDelay();dly.delayTime.value=.42;var fb=AC.createGain();fb.gain.value=.38;var wet=AC.createGain();wet.gain.value=.42;var dfl=AC.createBiquadFilter();dfl.type='lowpass';dfl.frequency.value=2200;master.connect(dly);dly.connect(dfl);dfl.connect(fb);fb.connect(dly);dly.connect(wet);wet.connect(comp);mdest=AC.createMediaStreamDestination();master.connect(mdest);var chord=function(){if(!musicOn)return;var set=MOODS[moodOf(curBeat)],c=set[chordStep%set.length];var t=AC.currentTime+.06;c.forEach(function(f){padNote(f,t,3.4);});bassNote(c[0]/2,t,3.1);chordStep++;};var arp=function(){if(!musicOn)return;var mood=moodOf(curBeat);var base=mood==='dark'?220:mood==='tense'?330:440;var scale=[1,1.189,1.335,1.498,1.782,2];pluck(base*scale[Math.floor(Math.random()*scale.length)],AC.currentTime+.03);};chord();setInterval(chord,3000);setInterval(arp,450);}
+function togglePlay(){startMusic();if(AC&&AC.state==='suspended')AC.resume();playing=!playing;if(playing)t0=performance.now();}
+function jumpTo(i){offset=starts[i];t0=performance.now();if(!playing)togglePlay();}
+var rec=null,chunks=[];
+function toggleRec(btn){startMusic();if(AC.state==='suspended')AC.resume();if(rec&&rec.state==='recording'){rec.stop();return;}if(!playing){offset=0;togglePlay();}chunks=[];var vs=cv.captureStream(30);var tracks=[];var vt=vs.getVideoTracks();for(var j=0;j<vt.length;j++)tracks.push(vt[j]);if(mdest){var at=mdest.stream.getAudioTracks();for(var m=0;m<at.length;m++)tracks.push(at[m]);}rec=new MediaRecorder(new MediaStream(tracks),{mimeType:'video/webm',videoBitsPerSecond:3500000});rec.ondataavailable=function(ev){chunks.push(ev.data);};rec.onstop=function(){var bl=new Blob(chunks,{type:'video/webm'});var a=document.getElementById('dl');a.href=URL.createObjectURL(bl);a.download='law-pure-animations-169.webm';a.style.display='block';};rec.start(200);}
+cv.addEventListener('click',function(){if(AC&&AC.state==='suspended'){AC.resume();}else if(!playing){togglePlay();}});
+cv.addEventListener('dblclick',function(){toggleRec(null);});
+if(location.search.indexOf('rec')>=0){setTimeout(function(){toggleRec(null);},700);}
+else if(location.search.indexOf('auto')>=0){setTimeout(function(){togglePlay();},500);}
+</script></body></html>
