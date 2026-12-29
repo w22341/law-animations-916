@@ -1,176 +1,83 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>普法游戏动画合集 · 横屏16:9高清打磨版</title>
+<title>普法游戏原动画合集 · 横屏16:9单独版</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#050d18;color:#fff;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px 10px 28px}
+*{box-sizing:border-box}body{margin:0;background:#050d18;color:#fff;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px 10px 26px}
 h1{font-size:19px;margin:4px 0 2px}.sub{font-size:12.5px;color:#9fc3e8;margin-bottom:10px;text-align:center;line-height:1.65}
-.stage{width:min(97vw,1100px);aspect-ratio:16/9;border-radius:18px;overflow:hidden;box-shadow:0 22px 60px #000c;border:1px solid #ffffff38;background:#0b2a4a}
-canvas{width:100%;height:100%;display:block}
-.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;max-width:1000px}
-button{background:#174a7a;color:#fff;border:1px solid #ffffff44;border-radius:999px;padding:10px 17px;font-size:14px;cursor:pointer}
+.stage{width:min(97vw,1120px);aspect-ratio:16/9;border-radius:16px;overflow:hidden;box-shadow:0 22px 60px #000c;border:1px solid #ffffff38;background:#0b2a4a;position:relative}
+.stage:fullscreen{width:100vw;height:100vh;border-radius:0}
+iframe{width:100%;height:100%;border:0;display:block;background:#0e2136}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;max-width:1050px}
+button{background:#174a7a;color:#fff;border:1px solid #ffffff44;border-radius:999px;padding:10px 16px;font-size:14px;cursor:pointer}
 button.primary{background:#ffb340;color:#231600;font-weight:800;border:none}button:active{transform:scale(.97)}
-#dl{display:none;background:#2ecc71;color:#04240f;font-weight:800;text-decoration:none;border-radius:999px;padding:10px 17px;font-size:14px}
-.tip{font-size:12.5px;color:#8fb4d8;margin-top:10px;text-align:center;line-height:1.75;max-width:900px}
+#dl{display:none;background:#2ecc71;color:#04240f;font-weight:800;text-decoration:none;border-radius:999px;padding:10px 16px;font-size:14px}
+.levels{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;max-width:1050px}
+.levels button{padding:7px 11px;font-size:12.5px}
+.tip{font-size:12.5px;color:#8fb4d8;margin-top:10px;text-align:center;line-height:1.75;max-width:950px}
 </style></head><body>
-<h1>普法游戏动画合集 · 横屏 16:9 高清打磨版</h1>
-<div class="sub">开局 + 18 关逐幕打磨 · 专属场景道具 / 人物动作表情 / 转场 / Veil 分层音乐<br>独立文件，不修改原游戏 · 点「播放」带音乐轮播，点「录制导出」生成 1280×720 横屏视频单独发送</div>
-<div class="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
+<h1>普法游戏原动画合集 · 横屏 16:9 单独版</h1>
+<div class="sub">与游戏里一模一样的原动画：水彩第一人称 · 五段式 · 原 Veil 音乐<br>本页只是 16:9 播放外壳，动画本体直接运行原游戏代码，不另画简版；不修改原游戏仓库</div>
+<div class="stage" id="stage">
+<iframe id="game" src="https://w22341.github.io/law-game/" title="普法游戏原动画" allowfullscreen></iframe>
+</div>
 <div class="bar">
-<button class="primary" id="play">▶ 播放（带 Veil 音乐）</button>
-<button id="prev">‹ 上一幕</button><button id="next">下一幕 ›</button>
-<button id="music">♪ 音乐开</button>
+<button class="primary" id="playAll">▶ 自动播放全部动画（开局+18关）</button>
+<button id="stop">■ 停止自动</button>
+<button id="prevB">‹ 上一幕（原动画）</button>
+<button id="nextB">下一幕 ›（原动画）</button>
+<button id="fs">⛶ 全屏16:9</button>
 <button id="rec">● 录制导出视频</button>
 <a id="dl" href="#">⬇ 下载视频文件</a>
 </div>
-<div class="tip" id="status">共 24 幕，1280×720。每幕：转场入场 → 人物走入 → 惊讶亮道具 → 严肃指向行动 → 欣慰确认，字幕逐字打出，Veil 和弦垫+贝斯+琶音贯穿。<br>录制只录画面内动画与音乐；录完整轮播后下载 webm 即可单独发少爷，转 MP4 后可用于横屏发布。</div>
+<div class="levels" id="levels"></div>
+<div class="tip" id="status">点「自动播放全部动画」：先播开局6幕，再逐关播每关五段式动画（每关约15秒，18关约4.5分钟），可随时点停止。<br>也可点下方关卡号单独播某一关，或在画面里直接点原动画的按钮操作。录制会尝试抓取原动画画布+原音频导出 webm；若浏览器限制抓取，请用系统录屏录全屏16:9画面发少爷。</div>
 <script>
-const cv=document.getElementById('cv'),x=cv.getContext('2d'),W=1280,H=720;
-const S=[
-['开局动画','普通人法律自保小游戏','一分钟，看懂身边最常见的坑','先留证，再维权',210,'⚖️'],
-['开局动画','你被骗过吗？','别急着信，先核实，再付款','对方催你时，越要冷静',265,'❓'],
-['开局动画','证据先留好','截图 · 录音 · 合同，都别删','没有证据，好理说不清',195,'📸'],
-['开局动画','冷静再行动','不冲动，不私下解决','退一步，先保全证据',285,'🧘'],
-['开局动画','点击下一幕','开始练习前，先记三句话','留证 · 冷静 · 找对部门',230,'👆'],
-['开局动画','记住：先留证','再维权，路就顺了','普法动画合集 · 正式开始',160,'✅'],
-['01 日常安全','正当防卫','深夜家门口 · 危险来临先护人','防卫要适度，及时报警',320,'🛡️'],
-['01 日常安全','撞飞手机索赔','商场外步道 · 撞坏东西要赔偿','损失多少，证据说话',20,'📱'],
-['01 日常安全','民事责任','社区调解室 · 先调解，再起诉','责任比例，证据定',180,'🤝'],
-['01 日常安全','日常民事','花园住宅区 · 邻里纠纷先协商','留好记录，依法维权',140,'🏡'],
-['01 日常安全','社区治安','幸福里楼道 · 静夜行动','遇可疑情况，拨打110',240,'🌙'],
-['01 日常安全','道路交通','滨江十字路口 · 先看灯，再过路','事故现场先拍照报警',300,'🚗'],
-['01 日常安全','网络隐私','家中书房 · 信息别乱发','泄露先改密、留截图',270,'💻'],
-['01 日常安全','刑法红线','车站商业街 · 贪小便宜可能触法','红线别踩，侥幸别有',350,'🚫'],
-['01 日常安全','行政维权','政务大厅 · 申请复议有期限','材料齐全，少跑腿',200,'🏛️'],
-['02 钱与合同','消费维权','买到问题货，先留凭证','退换货，找商家再投诉',45,'🛍️'],
-['02 钱与合同','租房纠纷','签约前看清条款与押金','退租验收，全程留痕',90,'🏠'],
-['02 钱与合同','借贷债务','借款写借条，转账留记录','催收也要守法',130,'💳'],
-['02 钱与合同','保险理赔','出险及时报案，材料备齐','拒赔先看条款再申诉',170,'📄'],
-['03 工作','劳动权益','加班与欠薪，先留考勤证据','仲裁时效别错过',215,'🧑‍💼'],
-['04 家庭人生','婚姻家庭','财产与抚养，协议写清楚','冷静协商，依法办理',330,'💍'],
-['04 家庭人生','继承','遗嘱与继承，手续要齐全','及时公证，少纠纷',110,'📜'],
-['05 特殊人群','未成年与校园','校园纠纷，先保护孩子','留证后找学校与部门',250,'🎒'],
-['05 特殊人群','医患纠纷','就医留病历，沟通留记录','依法调解，不闹医院',290,'🏥']];
-const DUR=4600;let idx=0,t0=performance.now(),playing=false;
-const parts=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2.4+.7,v:Math.random()*26+9,o:Math.random(),ph:Math.random()*6.28}));
-function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
-function getLines(t,w,font){x.font=font;const ls=[];let line='';for(const ch of t){if(x.measureText(line+ch).width>w&&line){ls.push(line);line=''}line+=ch}if(line)ls.push(line);return ls}
-function easeOut(t){return 1-Math.pow(1-t,3)}
-function easeBack(t){const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)}
-function bg(hue,now,idx){
- const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,`hsl(${hue},68%,26%)`);g.addColorStop(.55,`hsl(${hue},72%,16%)`);g.addColorStop(1,`hsl(${hue},64%,10%)`);x.fillStyle=g;x.fillRect(0,0,W,H);
- // moon/sun glow
- const mx=1080+Math.sin(now/4000)*14,my=105;const mg=x.createRadialGradient(mx,my,5,mx,my,110);mg.addColorStop(0,'rgba(255,240,190,.95)');mg.addColorStop(.25,'rgba(255,230,160,.45)');mg.addColorStop(1,'rgba(255,230,160,0)');x.fillStyle=mg;x.beginPath();x.arc(mx,my,110,0,7);x.fill();
- x.fillStyle='#fff3c4';x.beginPath();x.arc(mx,my,34,0,7);x.fill();
- // far skyline parallax
- x.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<16;i++){const bx=((i*113-now/55)%1500+1500)%1500-110,bh=150+(i%4)*46;x.fillRect(bx,470-bh,86,bh)}
- // near buildings with lit windows
- for(let i=0;i<10;i++){const bx=((i*171-now/22)%1420+1420)%1420-90,bh=190+(i%3)*58;x.fillStyle=`hsla(${hue},45%,${13+(i%3)*3}%,.92)`;x.fillRect(bx,560-bh,118,bh);x.fillStyle='rgba(255,214,120,.85)';for(let wy=0;wy<Math.floor(bh/34);wy++)for(let wx=0;wx<3;wx++){if(((i*7+wy*3+wx*5+idx)%4)!==0)x.fillRect(bx+16+wx*34,560-bh+16+wy*34,18,12)}}
- // ground + road perspective dashes
- x.fillStyle=`hsl(${hue},48%,9%)`;x.fillRect(0,558,W,162);
- x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;for(let i=0;i<7;i++){x.beginPath();x.moveTo(640+(i-3)*40,558);x.lineTo(640+(i-3)*230,H);x.stroke()}
- x.fillStyle='rgba(255,205,90,.5)';for(let i=0;i<9;i++){const ry=575+((i*37+now/14)%150);x.fillRect(610,ry,60,5)}
- // street lamps foreground edges
- for(const lx of[70,1210]){x.strokeStyle='rgba(20,16,8,.85)';x.lineWidth=8;x.beginPath();x.moveTo(lx,560);x.lineTo(lx,360);x.lineTo(lx+(lx<640?36:-36),360);x.stroke();const lg=x.createRadialGradient(lx+(lx<640?40:-40),368,2,lx+(lx<640?40:-40),368,62);lg.addColorStop(0,'rgba(255,220,140,.9)');lg.addColorStop(1,'rgba(255,220,140,0)');x.fillStyle=lg;x.beginPath();x.arc(lx+(lx<640?40:-40),368,62,0,7);x.fill();x.fillStyle='#ffe9a8';x.beginPath();x.arc(lx+(lx<640?40:-40),368,9,0,7);x.fill()}
- for(const p of parts){p.y+=p.v/60;if(p.y>H+6){p.y=-6;p.x=Math.random()*W}p.x+=Math.sin(now/700+p.ph)*.25;x.globalAlpha=.2+p.o*.55;x.fillStyle='#ffe9a8';x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}x.globalAlpha=1;
- const vg=x.createRadialGradient(640,360,330,640,360,820);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.38)');x.fillStyle=vg;x.fillRect(0,0,W,H)}
-function character(cx,baseY,el,ph,hue,now){
- const walk=ph===0,sw=walk?Math.sin(el/95)*26:Math.sin(el/300)*3,bob=walk?Math.abs(Math.sin(el/95))*7:Math.sin(now/420)*3;
- const cy=baseY-150+bob;
- x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(cx,baseY+8,86,16,0,0,7);x.fill();
- // legs + shoes
- x.strokeStyle='#22304a';x.lineWidth=21;x.lineCap='round';
- x.beginPath();x.moveTo(cx-22,cy+104);x.lineTo(cx-24+sw,cy+176);x.stroke();x.beginPath();x.moveTo(cx+22,cy+104);x.lineTo(cx+24-sw,cy+176);x.stroke();
- x.fillStyle='#14100c';rr(cx-42+sw,cy+168,38,15,7);rr(cx+8-sw,cy+168,38,15,7);
- // coat with shading + belt
- const cg=x.createLinearGradient(cx-72,cy,cx+72,cy+150);cg.addColorStop(0,`hsl(${hue},82%,62%)`);cg.addColorStop(1,`hsl(${hue},78%,44%)`);x.fillStyle=cg;rr(cx-72,cy+6,144,128,30);
- x.fillStyle='rgba(255,255,255,.22)';rr(cx-72,cy+6,44,128,22);x.fillStyle='#2b2118';rr(cx-72,cy+96,144,15,7);
- // back arm
- x.strokeStyle='#ffd9b0';x.lineWidth=19;x.beginPath();x.moveTo(cx-68,cy+34);x.lineTo(cx-108,cy+(walk?70+sw*.7:96));x.stroke();
- // front arm by phase
- x.beginPath();x.moveTo(cx+68,cy+34);
- if(ph===0)x.lineTo(cx+106,cy+70-sw*.7);else if(ph===1)x.lineTo(cx+112,cy-34);else if(ph===2)x.lineTo(cx+148,cy+18);else x.lineTo(cx+112,cy-8);x.stroke();
- // hand highlight
- x.fillStyle='#ffd9b0';x.beginPath();x.arc(cx+(ph===2?152:112),cy+(ph===1?-38:ph===2?16:ph===3?-10:70),13,0,7);x.fill();
- // scarf
- x.fillStyle='#ffb340';rr(cx-52,cy-8,104,22,11);rr(cx+28,cy+6,26,52,12);
- // neck + head
- x.fillStyle='#f2c79b';rr(cx-16,cy-34,32,34,8);x.fillStyle='#ffd9b0';x.beginPath();x.arc(cx,cy-72,62,0,7);x.fill();
- x.fillStyle='#ffd9b0';x.beginPath();x.arc(cx-60,cy-66,13,0,7);x.arc(cx+60,cy-66,13,0,7);x.fill();
- // hair
- x.fillStyle='#2b2118';x.beginPath();x.arc(cx,cy-84,63,Math.PI*1.02,Math.PI*1.98);x.fill();x.beginPath();x.ellipse(cx-24,cy-118,26,15,-.4,0,7);x.ellipse(cx+22,cy-120,28,16,.35,0,7);x.fill();
- // blush
- x.fillStyle='rgba(255,120,120,.35)';x.beginPath();x.ellipse(cx-40,cy-52,12,7,0,0,7);x.ellipse(cx+40,cy-52,12,7,0,0,7);x.fill();
- const blink=(now%3600)>3380;
- x.fillStyle='#221';x.strokeStyle='#221';x.lineWidth=4.5;x.lineCap='round';
- if(ph===3&&el>3400){x.beginPath();x.arc(cx-26,cy-70,11,Math.PI*1.15,Math.PI*1.85);x.stroke();x.beginPath();x.arc(cx+26,cy-70,11,Math.PI*1.15,Math.PI*1.85);x.stroke()}
- else if(blink){x.beginPath();x.moveTo(cx-38,cy-68);x.lineTo(cx-14,cy-68);x.moveTo(cx+14,cy-68);x.lineTo(cx+38,cy-68);x.stroke()}
- else{x.beginPath();x.arc(cx-26,cy-68,6.5,0,7);x.arc(cx+26,cy-68,6.5,0,7);x.fill()}
- x.beginPath();
- if(ph===1){x.moveTo(cx-42,cy-90);x.lineTo(cx-14,cy-98);x.moveTo(cx+42,cy-90);x.lineTo(cx+14,cy-98);x.stroke();x.fillStyle='#221';x.beginPath();x.ellipse(cx,cy-42,11,14,0,0,7);x.fill();x.fillStyle='#7cc7ff';x.beginPath();x.moveTo(cx+52,cy-92);x.quadraticCurveTo(cx+66,cy-70,cx+52,cy-58);x.quadraticCurveTo(cx+38,cy-70,cx+52,cy-92);x.fill()}
- else if(ph===2){x.moveTo(cx-42,cy-94);x.lineTo(cx-14,cy-84);x.moveTo(cx+42,cy-94);x.lineTo(cx+14,cy-84);x.stroke();x.beginPath();x.moveTo(cx-18,cy-40);x.lineTo(cx+18,cy-40);x.stroke()}
- else{x.beginPath();x.moveTo(cx-42,cy-90);x.lineTo(cx-14,cy-85);x.moveTo(cx+42,cy-90);x.lineTo(cx+14,cy-85);x.stroke();x.beginPath();x.arc(cx,cy-52,24,Math.PI*.18,Math.PI*.82);x.stroke()}}
-function draw(now){
- const el=Math.min(now-t0,DUR+900),sc=S[idx],hue=sc[4];
- const ph=el<1400?0:el<2300?1:el<3400?2:3;
- bg(hue,now,idx);
- // top bar
- x.fillStyle='rgba(0,0,0,.42)';rr(34,26,330,52,26);x.fillStyle='#ffd98a';x.font='800 26px system-ui';x.textAlign='left';x.fillText(sc[0],60,61);
- x.fillStyle='#fff';x.textAlign='right';x.font='800 26px system-ui';x.fillText((idx+1)+' / '+S.length,1246,61);x.textAlign='left';
- // title slide-in with bounce, centered in left box (fix clipping by per-line measure)
- const tt=Math.min(1,el/750),slide=(1-easeBack(tt))*-520;x.save();x.translate(slide,0);
- x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=14;x.shadowOffsetY=5;x.fillStyle='#fff';const tls=getLines(sc[1],700,'800 56px system-ui');x.font='800 56px system-ui';tls.forEach((ln,i)=>{const w=x.measureText(ln).width;x.fillText(ln,430-w/2,138+i*64)});x.shadowBlur=0;x.shadowOffsetY=0;
- const uw=Math.min(560,tt*560);x.fillStyle='#ffb340';rr(430-uw/2,138+tls.length*64-34,uw,9,5);x.restore();
- // place line
- x.fillStyle='rgba(255,255,255,.9)';x.font='600 25px system-ui';const pls=getLines(sc[3],700,'600 25px system-ui');pls.forEach((ln,i)=>x.fillText(ln,66,150+i*32));
- // character walks in then settles right
- const walkP=easeOut(Math.min(1,el/1350)),cx=560+walkP*430,baseY=545;
- character(cx,baseY,el,ph,hue,now);
- // prop bubble pops in phase>=1
- if(ph>=1){const pp=easeBack(Math.min(1,(el-1400)/450)),px=cx+178,py=300+Math.sin(now/380)*10;x.save();x.translate(px,py);x.scale(pp,pp);const pg=x.createRadialGradient(0,0,8,0,0,92);pg.addColorStop(0,'rgba(255,230,160,.95)');pg.addColorStop(1,'rgba(255,180,60,.12)');x.fillStyle=pg;x.beginPath();x.arc(0,0,92,0,7);x.fill();x.fillStyle='rgba(255,255,255,.94)';x.beginPath();x.arc(0,0,66,0,7);x.fill();x.font='74px system-ui';x.textAlign='center';x.fillText(sc[5],0,27);x.restore();x.textAlign='left'}
- // relief check badge
- if(ph===3){const cp=Math.min(1,(el-3400)/500);x.strokeStyle='#7CFC9A';x.lineWidth=11;x.lineCap='round';x.beginPath();x.arc(cx+150,baseY-238,34,0,7);x.stroke();x.beginPath();x.moveTo(cx+128,baseY-238);x.lineTo(cx+144,baseY-220);x.lineTo(cx+174,baseY-258);x.stroke()}
- // caption card + typewriter
- x.fillStyle='rgba(0,0,0,.52)';rr(44,452,760,158,24);x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=2;x.beginPath();x.roundRect(44,452,760,158,24);x.stroke();
- const shown=Math.max(0,Math.floor((el-650)/26)),cap=sc[2].slice(0,shown);
- x.fillStyle='#fff';x.font='650 33px system-ui';const cls=getLines(cap,700,'650 33px system-ui');cls.forEach((ln,i)=>x.fillText(ln,72,508+i*42));
- if(el>650&&shown<sc[2].length){const lw=x.measureText(cls[cls.length-1]||'').width;x.fillStyle='#ffb340';x.fillRect(72+lw+4,478+(cls.length-1)*42,14,30)}
- x.fillStyle='#ffd98a';x.font='800 27px system-ui';if(el>1800)x.fillText('✓ '+sc[3],72,588);
- // transitions in/out
- const wipeIn=Math.max(0,1-el/450),wipeOut=el>4200?Math.min(1,(el-4200)/400):0,wipe=Math.max(wipeIn,wipeOut);
- if(wipe>0){x.fillStyle=`hsl(${(hue+70)%360},82%,58%)`;for(let i=0;i<6;i++)x.fillRect(0,i*120,W*wipe,120)}
- // progress + music label
- x.fillStyle='rgba(255,255,255,.25)';rr(44,676,1192,9,5);x.fillStyle='#ffb340';rr(44,676,1192*Math.min(1,el/DUR),9,5);
- x.fillStyle='rgba(255,255,255,.88)';x.font='600 21px system-ui';x.textAlign='right';x.fillText('♪ Veil 音乐 · 横屏16:9高清版',1236,662);x.textAlign='left';
- if(playing&&now-t0>=DUR){idx=(idx+1)%S.length;t0=now}
- requestAnimationFrame(draw)}
-requestAnimationFrame(draw);
-// Veil layered music: pad + bass + pentatonic arpeggio, delay reverb (original tones)
-let AC=null,master=null,mdest=null,musicOn=true,timers=[],step=0;
-const PROG=[[110,164.8,220,261.6],[87.3,130.8,174.6,220],[98,146.8,196,246.9],[130.8,164.8,196,261.6],[110,164.8,220,329.6],[87.3,174.6,220,261.6]];
-const PENT=[440,523.25,587.33,659.25,783.99,880];
-function env(g,t,a,peak,dur){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.linearRampToValueAtTime(0,t+dur)}
-function padNote(f,t,dur){const o=AC.createOscillator(),gn=AC.createGain(),fl=AC.createBiquadFilter();o.type='triangle';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=850;env(gn,t,.7,.05,dur);o.connect(fl);fl.connect(gn);gn.connect(master);o.start(t);o.stop(t+dur+.2)}
-function bassNote(f,t,dur){const o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.value=f;env(gn,t,.08,.11,dur);o.connect(gn);gn.connect(master);o.start(t);o.stop(t+dur+.2)}
-function pluck(f,t){const o=AC.createOscillator(),gn=AC.createGain(),o2=AC.createOscillator(),g2=AC.createGain();o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;env(gn,t,.01,.065,1.4);env(g2,t,.01,.02,1.0);o.connect(gn);o2.connect(g2);gn.connect(master);g2.connect(master);o.start(t);o2.start(t);o.stop(t+1.5);o2.stop(t+1.1)}
-function startMusic(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();
- const comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.connect(AC.destination);
- master=AC.createGain();master.gain.value=.9;master.connect(comp);
- const dly=AC.createDelay();dly.delayTime.value=.42;const fb=AC.createGain();fb.gain.value=.38;const wet=AC.createGain();wet.gain.value=.4;const dfl=AC.createBiquadFilter();dfl.type='lowpass';dfl.frequency.value=2200;master.connect(dly);dly.connect(dfl);dfl.connect(fb);fb.connect(dly);dly.connect(wet);wet.connect(comp);
- mdest=AC.createMediaStreamDestination();master.connect(mdest);
- const chord=()=>{if(!musicOn)return;const t=AC.currentTime+.06,c=PROG[step%PROG.length];c.forEach(f=>padNote(f,t,3.4));bassNote(c[0]/2,t,3.2);bassNote(c[0],t+.02,2.6);step++};
- const arp=()=>{if(!musicOn)return;pluck(PENT[Math.floor(Math.random()*PENT.length)],AC.currentTime+.03)};
- chord();timers.push(setInterval(chord,3000));timers.push(setInterval(arp,430));timers.push(setTimeout(()=>{timers.push(setInterval(arp,360))},2100))}
-const playBtn=document.getElementById('play'),st=document.getElementById('status');
-playBtn.onclick=()=>{startMusic();if(AC&&AC.state==='suspended')AC.resume();playing=!playing;if(playing)t0=performance.now();playBtn.textContent=playing?'❚❚ 暂停':'▶ 播放（带 Veil 音乐）'};
-document.getElementById('next').onclick=()=>{idx=(idx+1)%S.length;t0=performance.now()};
-document.getElementById('prev').onclick=()=>{idx=(idx-1+S.length)%S.length;t0=performance.now()};
-const mb=document.getElementById('music');mb.onclick=()=>{musicOn=!musicOn;mb.textContent=musicOn?'♪ 音乐开':'♪ 音乐关';if(master)master.gain.value=musicOn?.9:0};
+const fr=document.getElementById('game'),st=document.getElementById('status'),stage=document.getElementById('stage');
+const NAMES=['正当防卫','撞飞手机索赔','民事责任','日常民事','社区治安','道路交通','网络隐私','刑法红线','行政维权','消费维权','租房纠纷','借贷债务','保险理赔','劳动权益','婚姻家庭','继承','未成年与校园','医患纠纷'];
+function win(){try{return fr.contentWindow}catch(e){return null}}
+function doc(){try{return fr.contentDocument}catch(e){return null}}
+function clickText(txt){const d=doc();if(!d)return false;const b=[...d.querySelectorAll('button')].find(e=>e.textContent.includes(txt)&&!e.hidden&&e.offsetParent!==null);if(b){b.click();return true}return false}
+function clickAdvance(){const d=doc();if(!d)return false;const b=d.getElementById('advance');if(b){b.click();return true}return clickText('下一幕')}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let auto=false;
+async function playOpening(){
+ // clear seen flag so original opening movie replays, then click start
+ try{win().localStorage.removeItem('openingSeen')}catch(e){}
+ clickText('开始游戏')||clickText('开始练习');
+ await wait(800);
+ // opening tick auto-advances by its own lengths (~18.5s total); wait until film dialog closes or map appears
+ for(let i=0;i<40&&auto;i++){await wait(1000);const d=doc();if(d&&(d.getElementById('map')&&!d.getElementById('map').hidden))break;if(d&&d.getElementById('film')&&d.getElementById('film').hidden)break}
+}
+async function playLevel(i){
+ const w=win();if(!w||typeof w.watchEntry!=='function'){st.textContent='原动画尚未加载完成，请稍等2秒再点。';return false}
+ st.textContent='正在播放第 '+(i+1)+' 关原动画：'+NAMES[i]+'（五段式，约15秒）';
+ try{w.watchEntry(i)}catch(e){st.textContent='调用原动画失败：'+e.message;return false}
+ // five shots auto-advance by original lengths 2500+3000+2500+4000+2800=14800ms
+ await wait(15200);
+ try{if(typeof w.skipMovie==='function')w.skipMovie()}catch(e){}
+ await wait(600);return true}
+async function playAll(){
+ auto=true;st.textContent='自动播放开始：先播开局原动画…';
+ await playOpening();
+ for(let i=0;i<18;i++){if(!auto){st.textContent='已停止自动播放（播到第 '+(i+1)+' 关）。';return}await playLevel(i)}
+ st.textContent='全部动画播完：开局6幕 + 18关五段式原动画。可点下方关卡号重播任意一关。'}
+document.getElementById('playAll').onclick=playAll;
+document.getElementById('stop').onclick=()=>{auto=false;st.textContent='已停止自动播放。画面停留在当前原动画，可手动点画面内按钮继续。'};
+document.getElementById('nextB').onclick=()=>{clickAdvance()||st.textContent='当前没有可推进的原动画幕，请先点播放或选关。'};
+document.getElementById('prevB').onclick=()=>{const d=doc();const b=d&&[...d.querySelectorAll('button')].find(e=>/上一|重播|跳过/.test(e.textContent)&&!e.hidden);if(b)b.click();else st.textContent='原动画无上一幕按钮时，请用下方关卡号重播该关。'};
+document.getElementById('fs').onclick=()=>{if(stage.requestFullscreen)stage.requestFullscreen()};
+const lv=document.getElementById('levels');NAMES.forEach((n,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'.'+n;b.onclick=async()=>{auto=true;await playLevel(i)};lv.appendChild(b)});
+// recording: capture original canvases (#c world, #reel film) + original audio elements if browser allows
 let rec=null,chunks=[];
-document.getElementById('rec').onclick=e=>{startMusic();if(AC.state==='suspended')AC.resume();if(!playing)playBtn.onclick();
+document.getElementById('rec').onclick=async e=>{
  if(rec&&rec.state==='recording'){rec.stop();return}
- chunks=[];const vs=cv.captureStream(30);const tracks=[...vs.getVideoTracks()];if(mdest)tracks.push(...mdest.stream.getAudioTracks());
- const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':'video/webm';
+ const d=doc();const tracks=[];
+ try{['c','reel'].forEach(id=>{const c=d&&d.getElementById(id);if(c&&c.captureStream)tracks.push(...c.captureStream(30).getVideoTracks())})}catch(err){}
+ try{(d?d.querySelectorAll('audio'):[]).forEach(a=>{if(a.captureStream)tracks.push(...a.captureStream().getAudioTracks())})}catch(err){}
+ if(!tracks.length){st.textContent='浏览器未能抓取原动画画布流（可能画面为DOM层）。请点全屏后用系统录屏录16:9画面，录完即可发少爷。';return}
+ chunks=[];const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':'video/webm';
  rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:8000000});
- rec.ondataavailable=ev=>chunks.push(ev.data);rec.onstop=()=>{const b=new Blob(chunks,{type:'video/webm'});const a=document.getElementById('dl');a.href=URL.createObjectURL(b);a.download='law-animations-169-hd.webm';a.style.display='inline-block';e.target.textContent='● 录制导出视频';st.textContent='录制完成！点绿色按钮下载横屏16:9高清视频文件（webm，1280×720）。'};
- rec.start(200);e.target.textContent='■ 停止并导出';st.textContent='正在录制1280×720横屏… 录完点■停止导出下载。'};
+ rec.ondataavailable=ev=>chunks.push(ev.data);
+ rec.onstop=()=>{const b=new Blob(chunks,{type:'video/webm'});const a=document.getElementById('dl');a.href=URL.createObjectURL(b);a.download='law-original-animations-169.webm';a.style.display='inline-block';e.target.textContent='● 录制导出视频';st.textContent='录制完成！点绿色按钮下载原动画视频文件（webm）。若画面只有一层画布有内容，另一层会自动忽略重复轨。'};
+ rec.start(200);e.target.textContent='■ 停止并导出';st.textContent='正在录制原动画画布+原音频… 录完点■停止导出。建议先点自动播放全部动画再开始录制。'};
 </script></body></html>
